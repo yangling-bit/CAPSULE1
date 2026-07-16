@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f8ff" />
+  <title>TECNO 灵动岛全场景生态演示</title>
+  <style>
+:root {
+  --bg: #f6f7fb;
+  --surface: rgba(255,255,255,.78);
+  --surface-solid: #ffffff;
+  --ink: #121522;
+  --muted: #666d7e;
+  --line: rgba(19,25,43,.09);
+  --accent: #5d68ff;
+  --accent-rgb: 93, 104, 255;
+  --accent-soft: #edf0ff;
+  --island-bg: #07090d;
+  --shadow-lg: 0 32px 90px rgba(36, 42, 78, .16);
+  --shadow-md: 0 18px 42px rgba(34, 39, 71, .10);
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(110,122,255,.08), transparent 26%),
+    radial-gradient(circle at 86% 16%, rgba(152,100,255,.08), transparent 28%),
+    var(--bg);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
+}
+button, a { font: inherit; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+
+.ambient { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: -1; opacity: .55; }
+.ambient-a { width: 420px; height: 420px; background: rgba(93,104,255,.13); left: -170px; top: 160px; }
+.ambient-b { width: 360px; height: 360px; background: rgba(196,109,255,.10); right: -130px; top: 620px; }
+
+.topbar {
+  height: 76px;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark { font-weight: 950; letter-spacing: -.8px; font-size: 25px; }
+.brand-sub { color: var(--muted); font-size: 12px; padding-left: 14px; border-left: 1px solid var(--line); }
+.nav-links { display: flex; gap: 36px; font-size: 14px; color: #444a5b; }
+.nav-links a { transition: color .25s ease; }
+.nav-links a:hover { color: var(--accent); }
+
+.pill-button {
+  border: 0;
+  border-radius: 999px;
+  height: 44px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: transform .25s var(--ease), box-shadow .25s ease, background .25s ease;
+}
+.pill-button:hover { transform: translateY(-2px); }
+.pill-button.primary { background: var(--ink); color: #fff; box-shadow: 0 12px 28px rgba(18,21,34,.16); }
+.pill-button.primary:hover { box-shadow: 0 15px 32px rgba(18,21,34,.22); }
+.pill-button.ghost { background: rgba(255,255,255,.7); border: 1px solid var(--line); }
+.play-dot { width: 8px; height: 8px; border-radius: 50%; background: #8c95ff; box-shadow: 0 0 0 5px rgba(140,149,255,.16); }
+#autoPlayBtn[aria-pressed="true"] .play-dot { animation: pulse 1.2s infinite; background: #5d68ff; }
+
+main { max-width: 1460px; margin: 0 auto; padding: 0 34px 100px; }
+.hero {
+  min-height: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(520px, 1.08fr);
+  gap: 72px;
+  align-items: center;
+  padding: 52px 0 74px;
+}
+.eyebrow { display: inline-block; color: var(--accent); font-weight: 800; font-size: 12px; letter-spacing: 1.9px; margin-bottom: 18px; }
+.hero h1 { font-size: clamp(48px, 5.5vw, 78px); line-height: 1.08; letter-spacing: -4.4px; margin: 0; max-width: 720px; }
+.hero h1 span { color: transparent; background: linear-gradient(105deg, #5965ff, #a451ff 70%); background-clip: text; -webkit-background-clip: text; }
+.hero-copy > p { max-width: 660px; color: var(--muted); line-height: 1.9; font-size: 17px; margin: 28px 0 30px; }
+.hero-actions { display: flex; gap: 12px; }
+.hero-notice { margin-top: 28px; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+.hero-notice span { background: #fff2cf; color: #8a5a00; padding: 6px 9px; border-radius: 7px; font-weight: 700; }
+.hero-notice p { margin: 0; }
+
+.demo-stage { position: relative; min-height: 690px; display: grid; place-items: center; }
+.stage-glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--accent-rgb),.18), transparent 66%); filter: blur(6px); transition: background .45s ease; }
+.phone-shell { position: relative; width: 366px; height: 742px; border-radius: 56px; background: linear-gradient(145deg, #454752, #0b0d12 48%, #282a33); padding: 10px; box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,.35), inset 0 0 0 3px rgba(0,0,0,.7); transform: rotate(1deg); transition: transform .5s var(--ease); }
+.phone-shell:hover { transform: rotate(0deg) translateY(-4px); }
+.phone-bezel { width: 100%; height: 100%; border-radius: 48px; background: #030405; padding: 7px; overflow: hidden; }
+.phone-screen { position: relative; width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: #f7f8fc; transition: background .45s ease; }
+.phone-label { position: absolute; bottom: -35px; width: 100%; text-align: center; color: #fff; font-weight: 900; letter-spacing: 1px; font-size: 13px; opacity: .84; }
+.status-bar { position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 8; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 760; color: var(--scene-ink, #0d1018); }
+.status-icons { display: flex; align-items: center; gap: 6px; font-size: 9px; }
+.battery-mini { width: 22px; height: 11px; border: 1.6px solid currentColor; border-radius: 3px; padding: 1px; position: relative; }
+.battery-mini::after { content: ""; position: absolute; width: 2px; height: 5px; right: -4px; top: 2px; border-radius: 0 2px 2px 0; background: currentColor; }
+.battery-mini i { display: block; width: 80%; height: 100%; background: currentColor; border-radius: 1px; }
+
+.dynamic-island {
+  --island-w: 154px;
+  --island-h: 34px;
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 11px;
+  width: var(--island-w);
+  height: var(--island-h);
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 24px;
+  background: var(--island-bg);
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.03) inset;
+  transition: width .55s var(--ease), height .55s var(--ease), top .55s var(--ease), border-radius .55s var(--ease), box-shadow .4s ease;
+}
+.dynamic-island::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 75% 0%, rgba(var(--accent-rgb),.24), transparent 42%); opacity: .8; pointer-events: none; transition: background .4s ease; }
+.dynamic-island.is-expanded { --island-w: 322px; --island-h: 196px; top: 15px; border-radius: 28px; box-shadow: 0 18px 38px rgba(0,0,0,.29), 0 0 0 1px rgba(255,255,255,.04) inset; }
+.island-camera { position: absolute; left: 50%; transform: translateX(-50%); top: 9px; width: 42px; height: 16px; border-radius: 999px; background: #010101; box-shadow: inset 0 0 0 1px rgba(255,255,255,.03); opacity: .6; z-index: 4; transition: opacity .2s ease; }
+.dynamic-island.is-expanded .island-camera { opacity: 0; }
+.island-content { position: relative; z-index: 2; width: 100%; height: 100%; }
+.island-collapsed { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 10px; gap: 8px; transition: opacity .15s ease .16s, transform .3s ease; }
+.dynamic-island.is-expanded .island-collapsed { opacity: 0; transform: scale(.9); transition-delay: 0s; pointer-events: none; }
+.island-app-icon { width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: white; font-size: 10px; font-weight: 900; box-shadow: 0 0 16px rgba(var(--accent-rgb),.48); flex: 0 0 auto; }
+.island-app-icon.large { width: 36px; height: 36px; border-radius: 11px; font-size: 14px; }
+.collapsed-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.collapsed-text strong { max-width: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+.collapsed-text span { margin-top: 3px; font-size: 8px; color: #9da3af; }
+.collapsed-live { margin-left: auto; height: 17px; display: flex; align-items: center; gap: 2px; }
+.collapsed-live i { width: 2px; height: 7px; border-radius: 2px; background: var(--accent); animation: wave .9s ease-in-out infinite alternate; }
+.collapsed-live i:nth-child(2) { animation-delay: -.4s; height: 13px; }
+.collapsed-live i:nth-child(3) { animation-delay: -.2s; height: 9px; }
+.collapsed-live i:nth-child(4) { animation-delay: -.6s; height: 5px; }
+.island-expanded { position: absolute; inset: 0; padding: 19px 18px 15px; opacity: 0; transform: translateY(-8px) scale(.95); transition: opacity .2s ease, transform .35s var(--ease); pointer-events: none; text-align: left; }
+.dynamic-island.is-expanded .island-expanded { opacity: 1; transform: translateY(0) scale(1); transition-delay: .2s; pointer-events: auto; }
+.expanded-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.expanded-app { display: flex; gap: 10px; align-items: center; }
+.island-kicker { color: #9da4b4; font-size: 9px; display: block; margin-bottom: 3px; }
+.expanded-app h3 { margin: 0; font-size: 15px; letter-spacing: -.2px; }
+.island-badge { padding: 5px 7px; border-radius: 999px; background: rgba(var(--accent-rgb),.15); color: rgb(var(--accent-rgb)); font-size: 8px; font-weight: 900; letter-spacing: .9px; }
+.island-expanded > p { margin: 11px 0 8px; font-size: 10px; line-height: 1.55; color: #b7bdc8; max-width: 255px; }
+.island-visual { height: 28px; display: flex; gap: 4px; align-items: center; overflow: hidden; }
+.island-actions { display: flex; gap: 8px; margin-top: 9px; }
+.island-action {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255,255,255,.09);
+  font-size: 10px;
+  font-weight: 750;
+  transition: background .2s ease, transform .2s ease;
+}
+.island-action:hover { background: rgba(255,255,255,.15); transform: translateY(-1px); }
+.island-action.primary { background: rgba(var(--accent-rgb),.95); }
+
+.app-scene { position: absolute; inset: 0; padding-top: 54px; transition: opacity .25s ease, transform .35s var(--ease); }
+.app-scene.switching { opacity: 0; transform: translateY(10px) scale(.985); }
+.scene-page { width: 100%; height: 100%; position: relative; overflow: hidden; }
+.scene-top { padding: 184px 22px 14px; }
+.scene-top.compact { padding-top: 95px; }
+.scene-title { font-size: 22px; letter-spacing: -.6px; margin: 0; }
+.scene-subtitle { margin: 7px 0 0; color: var(--scene-muted, #6a7282); font-size: 11px; line-height: 1.6; }
+
+/* Recorder */
+.recorder-scene { background: linear-gradient(165deg, #f7f9ff, #eef1fb 58%, #e6eaf6); }
+.recorder-card { margin: 15px 18px; padding: 20px; border-radius: 27px; background: rgba(255,255,255,.72); box-shadow: 0 14px 34px rgba(50,60,100,.10); border: 1px solid rgba(255,255,255,.75); }
+.recording-clock { font-size: 46px; font-weight: 720; letter-spacing: -2px; margin: 18px 0 6px; text-align: center; }
+.recording-label { text-align: center; font-size: 10px; color: #7b8291; }
+.waveform { height: 130px; display: flex; align-items: center; justify-content: center; gap: 5px; margin: 15px 0 8px; }
+.waveform i { width: 4px; border-radius: 999px; background: linear-gradient(#ff6d6d, #d52e59); animation: wave 1.1s ease-in-out infinite alternate; }
+.waveform i:nth-child(3n) { animation-delay: -.6s; }
+.waveform i:nth-child(4n) { animation-delay: -.2s; }
+.recorder-controls { display: flex; justify-content: center; gap: 18px; }
+.round-control { width: 54px; height: 54px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 10px 24px rgba(39,43,72,.12); cursor: pointer; font-weight: 800; }
+.round-control.stop { color: white; background: linear-gradient(145deg, #ff6274, #e12b55); }
+
+/* Charging */
+.charging-scene { color: white; background: radial-gradient(circle at 50% 38%, rgba(89,239,181,.34), transparent 24%), linear-gradient(160deg, #0c1720, #14253a 52%, #070d14); }
+.charging-scene .scene-top { text-align: center; }
+.charging-orb { width: 215px; height: 215px; margin: 22px auto 16px; border-radius: 50%; display: grid; place-items: center; position: relative; background: conic-gradient(#6cf2b6 0 68%, rgba(255,255,255,.08) 68% 100%); box-shadow: 0 0 70px rgba(55,246,168,.18); }
+.charging-orb::before { content: ""; position: absolute; inset: 12px; background: #0d1824; border-radius: 50%; }
+.charging-number { position: relative; font-size: 58px; font-weight: 800; letter-spacing: -4px; }
+.charging-number span { font-size: 18px; letter-spacing: 0; }
+.charge-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 18px; }
+.charge-stat { text-align: center; padding: 13px 8px; border-radius: 17px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.06); }
+.charge-stat strong { display: block; font-size: 13px; }
+.charge-stat span { display: block; margin-top: 5px; color: #91a0b2; font-size: 8px; }
+.smart-charge { margin: 0 18px; padding: 15px; display: flex; align-items: center; justify-content: space-between; border-radius: 18px; background: rgba(255,255,255,.06); }
+.smart-charge div strong { display: block; font-size: 11px; }.smart-charge div span { font-size: 8px; color: #91a0b2; }
+.toggle { width: 38px; height: 22px; border-radius: 999px; background: #54e5a2; position: relative; border: 0; cursor: pointer; }
+.toggle::after { content: ""; position: absolute; width: 17px; height: 17px; top: 2.5px; right: 3px; border-radius: 50%; background: #fff; transition: right .25s ease; }
+.toggle.off { background: #344353; }.toggle.off::after { right: 18px; }
+
+/* Delivery/Ride shared */
+.map-scene { background: #eef2f5; }
+.map-canvas { position: absolute; inset: 54px 0 218px; background: linear-gradient(135deg, #edf1f3, #dfe7ea); overflow: hidden; }
+.map-grid { position: absolute; inset: -40px; opacity: .68; background-image: linear-gradient(28deg, transparent 47%, rgba(255,255,255,.95) 48%, rgba(255,255,255,.95) 52%, transparent 53%), linear-gradient(118deg, transparent 47%, rgba(255,255,255,.85) 48%, rgba(255,255,255,.85) 52%, transparent 53%); background-size: 92px 92px, 76px 76px; transform: rotate(-8deg); }
+.map-water { position: absolute; width: 160px; height: 520px; right: -90px; top: -20px; border-radius: 50%; background: #bcdbe8; transform: rotate(16deg); }
+.route-line { position: absolute; left: 78px; top: 156px; width: 155px; height: 105px; border-left: 5px solid var(--accent); border-bottom: 5px solid var(--accent); border-radius: 0 0 0 34px; transform: rotate(-18deg); filter: drop-shadow(0 2px 2px rgba(var(--accent-rgb),.28)); }
+.route-line::after { content: ""; position: absolute; width: 74px; height: 48px; right: -67px; bottom: -5px; border-top: 5px solid var(--accent); border-right: 5px solid var(--accent); border-radius: 0 26px 0 0; }
+.map-pin, .driver-pin { position: absolute; width: 34px; height: 34px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); display: grid; place-items: center; color: #fff; background: var(--accent); box-shadow: 0 8px 22px rgba(var(--accent-rgb),.32); }
+.map-pin::after, .driver-pin::after { transform: rotate(45deg); font-size: 12px; font-weight: 900; }
+.map-pin { left: 235px; top: 236px; }.map-pin::after { content: "●"; }
+.driver-pin { left: 70px; top: 150px; background: #151821; }.driver-pin::after { content: "↗"; }
+.map-label { position: absolute; left: 174px; top: 190px; background: rgba(255,255,255,.92); border-radius: 12px; padding: 9px 11px; font-size: 9px; box-shadow: 0 8px 20px rgba(34,44,64,.12); }
+.map-label strong { display: block; font-size: 10px; margin-bottom: 3px; }
+.bottom-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; border-radius: 27px 27px 0 0; background: rgba(255,255,255,.96); box-shadow: 0 -15px 45px rgba(37,46,71,.12); padding: 15px 17px; }
+.sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #d6d9df; margin: 0 auto 13px; }
+.order-row { display: flex; align-items: center; gap: 11px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #1f2330; color: #fff; font-weight: 900; }
+.order-row > div { min-width: 0; }.order-row strong { display: block; font-size: 12px; }.order-row span { color: #7b8290; font-size: 9px; }
+.order-progress { margin: 15px 0 13px; height: 7px; border-radius: 999px; background: #edf0f2; overflow: hidden; }
+.order-progress i { display: block; height: 100%; width: var(--progress, 72%); background: var(--accent); border-radius: inherit; transition: width .6s var(--ease); }
+.timeline { display: flex; justify-content: space-between; gap: 5px; color: #a0a6b2; font-size: 8px; }.timeline .active { color: var(--accent); font-weight: 800; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 15px; }
+.sheet-button { flex: 1; height: 36px; border-radius: 12px; border: 1px solid #e7e9ee; background: #fff; cursor: pointer; font-size: 9px; font-weight: 760; }.sheet-button.primary { color: #fff; background: var(--accent); border-color: transparent; }
+.landmark-panel { position: absolute; left: 13px; right: 13px; bottom: 12px; z-index: 11; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.97); box-shadow: 0 18px 48px rgba(37,46,71,.18); transform: translateY(130%); transition: transform .45s var(--ease); }
+.landmark-panel.show { transform: translateY(0); }
+.landmark-panel h4 { margin: 0 0 10px; font-size: 11px; }.landmark-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+.landmark-option { border: 1px solid #e6e9ef; border-radius: 13px; padding: 10px 6px; background: #fff; cursor: pointer; font-size: 8px; }.landmark-option:hover { border-color: var(--accent); color: var(--accent); }
+
+.toast { position: absolute; left: 50%; bottom: 18px; z-index: 30; transform: translate(-50%, 20px); opacity: 0; padding: 9px 14px; border-radius: 999px; background: rgba(15,18,26,.92); color: #fff; font-size: 9px; box-shadow: 0 10px 24px rgba(0,0,0,.2); transition: opacity .25s ease, transform .35s var(--ease); pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.scenario-section { padding: 112px 0; border-top: 1px solid var(--line); }
+.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 34px; }
+.section-heading h2 { margin: 0; font-size: 36px; letter-spacing: -1.4px; }
+.section-heading p { max-width: 500px; color: var(--muted); line-height: 1.75; margin: 0; }
+.scenario-layout { display: grid; grid-template-columns: 1.02fr .98fr; gap: 24px; }
+.scenario-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.scenario-card { min-height: 104px; padding: 18px; border-radius: 22px; border: 1px solid var(--line); background: rgba(255,255,255,.72); display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; transition: transform .25s var(--ease), border-color .25s ease, box-shadow .25s ease, background .25s ease; }
+.scenario-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.scenario-card.active { border-color: rgba(var(--accent-rgb),.35); background: linear-gradient(140deg, rgba(255,255,255,.96), rgba(var(--accent-rgb),.08)); box-shadow: 0 18px 40px rgba(var(--accent-rgb),.10); }
+.scenario-icon { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 14px; display: grid; place-items: center; font-weight: 900; color: #fff; background: #5d68ff; }
+.scenario-icon.recording { background: linear-gradient(145deg,#ff7584,#d82d58); }.scenario-icon.charging { background: linear-gradient(145deg,#6df2bc,#1ebc83); }.scenario-icon.chowdeck { background: linear-gradient(145deg,#8fd34d,#50a92f); }.scenario-icon.uber { background: #15171c; }.scenario-icon.bolt { background: linear-gradient(145deg,#45dfb5,#17a979); }
+.scenario-copy { min-width: 0; }.scenario-copy strong { display: block; font-size: 14px; }.scenario-copy small { display: block; color: var(--muted); margin-top: 6px; }
+.scenario-state { margin-left: auto; padding: 6px 8px; border-radius: 8px; background: #eef0f6; color: #62697a; font-size: 8px; white-space: nowrap; }.scenario-state.partner { background: #fff0cf; color: #976400; }
+.scenario-inspector { border-radius: 28px; padding: 30px; min-height: 324px; color: #fff; background: linear-gradient(145deg, #121624, #242a3f); box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
+.scenario-inspector::after { content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%; right: -80px; top: -90px; background: rgba(var(--accent-rgb),.18); filter: blur(10px); transition: background .35s ease; }
+.inspector-topline { display: flex; justify-content: space-between; position: relative; z-index: 2; }.inspector-tag { font-size: 10px; color: rgb(var(--accent-rgb)); font-weight: 800; }.inspector-step { font-size: 10px; color: #7f879a; }
+.scenario-inspector h3 { position: relative; z-index: 2; font-size: 24px; margin: 25px 0 12px; letter-spacing: -.6px; }.scenario-inspector > p { position: relative; z-index: 2; color: #aab1c1; font-size: 13px; line-height: 1.8; }
+.flow-line { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 25px 0 22px; color: #8f97aa; font-size: 8px; }.flow-line i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),.9)); }.flow-line span:last-child { color: #fff; }
+.inspector-points { display: grid; grid-template-columns: repeat(2,1fr); gap: 9px; position: relative; z-index: 2; }.inspector-point { border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.045); border-radius: 13px; padding: 11px; font-size: 9px; color: #c4c9d4; }.inspector-point strong { display: block; color: #fff; margin-bottom: 5px; }
+
+.ecosystem { padding: 112px 0; display: grid; grid-template-columns: .92fr 1.08fr; gap: 55px; align-items: center; border-top: 1px solid var(--line); }
+.ecosystem-copy h2 { margin: 0; font-size: 42px; letter-spacing: -1.8px; line-height: 1.18; }.ecosystem-copy > p { color: var(--muted); line-height: 1.9; margin: 22px 0 26px; }
+.contract-code { border-radius: 22px; overflow: hidden; background: #10131d; box-shadow: var(--shadow-md); color: #d7dbea; }.code-head { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid rgba(255,255,255,.06); }.code-head span { width: 8px; height: 8px; border-radius: 50%; background: #ff6e6e; }.code-head span:nth-child(2){background:#ffd15c}.code-head span:nth-child(3){background:#55d889}.code-head strong { margin-left: 7px; color: #777f92; font-size: 9px; }.contract-code pre { margin: 0; padding: 18px 20px 21px; overflow: auto; font-size: 11px; line-height: 1.65; color: #cfd4e3; }
+.ecosystem-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }.integration-card { min-height: 225px; border-radius: 25px; padding: 22px; background: rgba(255,255,255,.78); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(36,42,78,.06); }.integration-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 9px; }.integration-head span { color: var(--accent); font-weight: 800; }.integration-card h3 { font-size: 22px; margin: 32px 0 9px; }.integration-card p { min-height: 62px; color: var(--muted); font-size: 11px; line-height: 1.7; }.integration-meter { height: 5px; border-radius: 999px; background: #edf0f5; overflow: hidden; margin: 17px 0 10px; }.integration-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #9b62ff); }.integration-card small { color: #8a91a0; font-size: 8px; }.integration-card.ready { background: linear-gradient(145deg, #1a2030, #11141e); color: #fff; }.integration-card.ready p { color: #aab1c1; }.integration-card.caution .integration-meter i { background: linear-gradient(90deg,#f0b14e,#eb7b47); }
+
+.principles { padding: 112px 0 40px; border-top: 1px solid var(--line); }.principle-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }.principle-grid article { padding: 25px; min-height: 220px; border-radius: 25px; background: rgba(255,255,255,.72); border: 1px solid var(--line); }.principle-grid article > span { color: var(--accent); font-size: 11px; font-weight: 800; }.principle-grid h3 { margin: 55px 0 10px; font-size: 20px; }.principle-grid p { color: var(--muted); font-size: 11px; line-height: 1.8; }
+footer { max-width: 1460px; margin: 0 auto; padding: 32px 34px 48px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 30px; color: var(--muted); font-size: 10px; }footer div { display: flex; gap: 12px; }footer strong { color: var(--ink); }
+
+@keyframes wave { from { transform: scaleY(.55); opacity: .55; } to { transform: scaleY(1.12); opacity: 1; } }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 4px rgba(93,104,255,.18)}50%{box-shadow:0 0 0 9px rgba(93,104,255,0)} }
+
+@media (max-width: 1120px) {
+  .hero { grid-template-columns: 1fr; padding-top: 80px; }.hero-copy { text-align: center; }.hero-copy > p { margin-left:auto;margin-right:auto }.hero-actions,.hero-notice { justify-content:center }.demo-stage { min-height: 770px }.scenario-layout,.ecosystem { grid-template-columns:1fr }.ecosystem-copy{max-width:780px}.principle-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width: 760px) {
+  .topbar { padding: 0 18px; }.brand-sub,.nav-links { display:none }.topbar .pill-button { height:38px;padding:0 14px;font-size:11px }main{padding:0 18px 70px}.hero{padding-top:55px;gap:34px}.hero h1{font-size:42px;letter-spacing:-2.4px}.hero-copy>p{font-size:14px}.hero-notice{align-items:flex-start;text-align:left}.demo-stage{min-height:660px;transform:scale(.86);margin:-50px 0}.section-heading{display:block}.section-heading h2{font-size:30px}.section-heading p{margin-top:14px}.scenario-list{grid-template-columns:1fr}.ecosystem-grid,.principle-grid{grid-template-columns:1fr}.ecosystem{gap:32px}.ecosystem-copy h2{font-size:34px}.scenario-section,.ecosystem,.principles{padding:78px 0}footer{padding:28px 18px;display:block}footer p{margin-top:12px}
+}
+@media (max-width: 430px) {
+  .demo-stage { transform:scale(.75); margin:-85px -40px }.hero { min-height:1120px }.hero-actions{flex-direction:column;align-items:stretch}.hero-notice{display:block}.hero-notice p{margin-top:9px}.scenario-section{padding-top:25px}
+}
+
+/* Expanded scenario library */
+.hero-stats { margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats > div { min-width: 132px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.62); backdrop-filter: blur(14px); }
+.hero-stats strong { display: block; font-size: 22px; letter-spacing: -1px; }
+.hero-stats span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+.scenario-toolbar { display: flex; gap: 9px; flex-wrap: wrap; margin: -12px 0 22px; }
+.filter-chip { border: 1px solid var(--line); background: rgba(255,255,255,.68); color: var(--muted); height: 38px; padding: 0 15px; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 720; transition: all .24s var(--ease); }
+.filter-chip:hover { transform: translateY(-2px); color: var(--ink); }
+.filter-chip.active { background: var(--ink); color: #fff; border-color: transparent; box-shadow: 0 10px 24px rgba(18,21,34,.14); }
+.scenario-list { max-height: 660px; overflow-y: auto; padding-right: 7px; align-content: start; scrollbar-width: thin; scrollbar-color: rgba(80,88,112,.28) transparent; }
+.scenario-list::-webkit-scrollbar { width: 6px; }
+.scenario-list::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(80,88,112,.22); }
+.scenario-card { min-height: 92px; }
+.scenario-icon { font-size: 17px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 9px 22px rgba(30,36,58,.12); }
+.scenario-state.live { color: #3e64db; background: #edf2ff; }
+.scenario-state.connect { color: #1677aa; background: #eaf8ff; }
+.scenario-state.urgent { color: #c93b4d; background: #fff0f2; }
+.scenario-state.feature { color: #7157c9; background: #f1edff; }
+.scenario-inspector { position: sticky; top: 24px; align-self: start; min-height: 430px; }
+
+/* Unified island visual components */
+.island-meter { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden; }
+.island-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--accent),rgba(255,255,255,.92)); box-shadow: 0 0 14px rgba(var(--accent-rgb),.4); }
+.visual-label { font-size: 8px; color: #c3c8d3; white-space: nowrap; }
+.mini-disc { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent),#171b29,var(--accent)); color: #fff; font-size: 9px; animation: spin 5s linear infinite; }
+.mini-play { font-size: 10px; color: #fff; }
+.call-pulse, .record-dot { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgba(var(--accent-rgb),.14); animation: pulseAccent 1.15s infinite; }
+.alarm-bell { font-size: 20px; animation: bell .7s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.alarm-lines { display: flex; gap: 5px; align-items: center; }
+.alarm-lines i { width: 31px; height: 2px; border-radius: 999px; background: linear-gradient(90deg,var(--accent),transparent); }
+.alarm-lines i:nth-child(2) { width: 55px; opacity:.72; }.alarm-lines i:nth-child(3) { width: 78px; opacity:.42; }
+.route-node { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.15); }
+.route-node.end { background: #fff; }
+.route-mini { flex:1; height: 20px; position:relative; overflow:hidden; }
+.route-mini::before { content:""; position:absolute; left:0; right:0; top:9px; border-top:2px dashed rgba(255,255,255,.17); }
+.route-mini i { position:absolute; width:48%; height:16px; left:18%; top:1px; border-left:3px solid var(--accent); border-bottom:3px solid var(--accent); border-radius:0 0 0 12px; transform:skewX(-22deg); }
+.signal-mini { display:flex; align-items:flex-end; gap:2px; height:20px; }
+.signal-mini i { width:3px; border-radius:3px; background:var(--accent); }.signal-mini i:nth-child(1){height:6px}.signal-mini i:nth-child(2){height:10px}.signal-mini i:nth-child(3){height:15px}.signal-mini i:nth-child(4){height:20px}
+.transfer-arrow { font-size:17px;color:var(--accent);font-weight:900; }.bud-mini{font-size:19px;color:var(--accent)}
+.pay-check { width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent);font-size:12px;font-weight:900; }
+.sim-chip { width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:#343948;color:#fff;font-size:8px;font-weight:900; }.sim-chip.active{background:var(--accent)}
+.sim-compare { flex:1; display:grid; gap:4px; }.sim-compare i{display:block;height:5px;border-radius:999px;background:var(--accent)}.sim-compare i:first-child{opacity:.35}
+.focus-moon{font-size:19px;color:var(--accent)}
+.flight-line{flex:1;height:20px;position:relative;border-top:1px dashed rgba(255,255,255,.28);margin-top:12px}.flight-line i{position:absolute;left:47%;top:-11px;color:var(--accent);font-size:14px}
+.score-team{font-size:8px;color:#afb5c2}.score-mini{font-size:16px;color:#fff;margin:0 12px}
+
+
+/* In-section live preview: bare phone, without an outer preview container */
+.inspector-preview {
+  position: relative;
+  z-index: 2;
+  min-height: 452px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: visible;
+}
+.inspector-phone-viewport {
+  width: 100%;
+  height: 452px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+.inspector-phone-viewport .phone-shell {
+  flex: 0 0 auto;
+  margin-top: 0;
+  transform: scale(.58) !important;
+  transform-origin: top center;
+  pointer-events: none;
+  box-shadow: 0 34px 86px rgba(20,25,48,.24), inset 0 0 0 1px rgba(255,255,255,.35), inset 0 0 0 3px rgba(0,0,0,.7);
+}
+.inspector-phone-viewport .phone-label { display: none; }
+.scenario-inspector {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  min-height: 0;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(80,88,112,.20) transparent;
+}
+.scenario-inspector::after { display: none; }
+.scenario-inspector::-webkit-scrollbar { width: 5px; }
+.scenario-inspector::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(80,88,112,.18); }
+.inspector-detail-card {
+  position: relative;
+  z-index: 3;
+  margin-top: 2px;
+  padding: 26px 28px 28px;
+  border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(145deg, #121624, #242a3f);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.inspector-detail-card::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  right: -80px;
+  top: -90px;
+  background: rgba(var(--accent-rgb),.18);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.inspector-detail-card > * { position: relative; z-index: 2; }
+.inspector-detail-card h3 { font-size: 21px; margin: 17px 0 12px; }
+.inspector-detail-card > p { color: #aab1c1; font-size: 13px; line-height: 1.68; }
+
+@media (max-width: 900px) {
+  .scenario-layout { display: flex; flex-direction: column; }
+  .scenario-inspector { order: -1; position: relative; top: auto; max-height: none; overflow: visible; }
+  .inspector-preview, .inspector-phone-viewport { min-height: 382px; height: 382px; }
+  .inspector-phone-viewport .phone-shell { transform: scale(.49) !important; }
+  .inspector-detail-card { margin-top: 10px; }
+}
+
+/* Generic in-phone scenes */
+.phone-app-header { position: relative; z-index: 2; padding: 84px 22px 14px; display:flex; align-items:flex-end; justify-content:space-between; }
+.phone-app-header div span { display:block; color:var(--scene-muted,#7a8291); font-size:8px; letter-spacing:1px; text-transform:uppercase; }
+.phone-app-header div strong { display:block; font-size:20px; margin-top:5px; letter-spacing:-.5px; }
+.phone-app-header > small { color:var(--scene-muted,#7a8291); font-size:8px; font-weight:800; letter-spacing:.9px; }
+.utility-scene { background: linear-gradient(165deg,#f8faff,#eaf0f8 70%); }
+.utility-scene.blue { background: radial-gradient(circle at 50% 28%,rgba(63,167,255,.17),transparent 24%),linear-gradient(165deg,#f7fbff,#e9f3fa); }
+.wide-action { display:block; width:calc(100% - 36px); height:42px; margin:16px 18px 0; border:0; border-radius:14px; background:var(--accent); color:#fff; font-size:10px; font-weight:800; cursor:pointer; }
+
+/* Music */
+.music-scene { color:#fff; background: radial-gradient(circle at 20% 20%,rgba(155,92,255,.44),transparent 38%),linear-gradient(160deg,#13101d,#211634 48%,#090a10); }
+.music-scene .phone-app-header div span,.music-scene .phone-app-header>small { color:#b9aecb; }
+.album-art { width:240px;height:240px;margin:10px auto 23px;border-radius:34px;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#ff8c5b,#783cff 52%,#0f1021);box-shadow:0 30px 55px rgba(0,0,0,.28) }
+.album-art span{position:relative;z-index:2;font-size:94px;font-weight:950;opacity:.8}.album-orb{position:absolute;border-radius:50%;filter:blur(2px)}.album-orb.one{width:150px;height:150px;background:#ffbf4d;left:-40px;bottom:-38px}.album-orb.two{width:130px;height:130px;background:#5a44ff;right:-32px;top:-25px}
+.music-copy{text-align:center}.music-copy small{font-size:8px;letter-spacing:1.6px;color:#a89fb8}.music-copy h2{margin:8px 0 4px;font-size:26px}.music-copy p{margin:0;color:#aaa4b5;font-size:10px}.music-progress{margin:24px 27px 0;height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.music-progress i{display:block;width:44%;height:100%;background:#fff;border-radius:inherit}.music-times{display:flex;justify-content:space-between;margin:7px 27px;color:#777184;font-size:7px}.music-controls{display:flex;justify-content:center;align-items:center;gap:31px;margin-top:14px}.music-controls button{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#fff;font-size:24px;cursor:pointer}.music-controls .main{width:62px;height:62px;background:#fff;color:#11121a;font-size:18px}.music-device{text-align:center;margin-top:18px;color:#877e94;font-size:8px}.music-device strong{color:#c6bfce}
+
+/* Call */
+.call-scene { text-align:center;color:#fff;background:radial-gradient(circle at 50% 25%,rgba(53,212,138,.38),transparent 28%),linear-gradient(160deg,#152a26,#0e171a 54%,#080b0d); }
+.call-scene .phone-app-header{text-align:left}.call-scene .phone-app-header div span,.call-scene .phone-app-header>small{color:#8eaaa0}.call-avatar{width:116px;height:116px;margin:30px auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5ce2a4,#1e8060);font-size:47px;font-weight:900;box-shadow:0 25px 60px rgba(22,201,132,.18)}.call-scene h2{margin:0;font-size:30px}.call-number{margin:7px 0;color:#8fa19c;font-size:10px}.call-duration{display:block;margin-top:14px;font-size:14px}.call-wave{height:52px;margin:20px 55px;display:flex;align-items:center;justify-content:center;gap:4px}.call-wave i{width:3px;border-radius:4px;background:#54dda2;animation:wave .9s ease-in-out infinite alternate}.call-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 25px}.call-grid button{height:70px;border:0;border-radius:19px;background:rgba(255,255,255,.07);color:#b9c5c1;font-size:8px}.call-grid span{display:block;color:#fff;font-size:21px;margin-bottom:7px}.hangup{width:62px;height:62px;border-radius:50%;border:0;margin-top:29px;background:#f04b5c;color:#fff;font-size:9px;font-weight:800;cursor:pointer}
+
+/* Timer & alarm */
+.timer-scene{background:linear-gradient(165deg,#fffaf4,#f3e9dc)}.timer-ring{--timer-progress:313deg;width:245px;height:245px;margin:35px auto 25px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--accent) var(--timer-progress),rgba(123,91,57,.1) 0);box-shadow:0 20px 55px rgba(154,100,45,.13)}.timer-ring::before{content:"";position:absolute;inset:12px;background:#fffaf4;border-radius:50%}.timer-ring div{position:relative;text-align:center}.timer-ring strong{display:block;font-size:48px;letter-spacing:-2px}.timer-ring span{display:block;margin-top:5px;color:#9a8068;font-size:9px}.timer-label-card{margin:0 25px;padding:15px;border-radius:18px;background:rgba(255,255,255,.67);display:flex;align-items:center;gap:12px}.timer-label-card>span{font-size:26px}.timer-label-card strong,.timer-label-card small{display:block}.timer-label-card strong{font-size:12px}.timer-label-card small{font-size:8px;color:#9c8c7a;margin-top:5px}.timer-controls,.alarm-actions,.payment-actions,.game-actions,.sim-actions,.focus-actions,.flight-actions,.sports-actions,.transfer-actions,.screen-record-actions{display:flex;gap:9px;margin:20px 22px}.timer-controls button,.alarm-actions button,.payment-actions button,.game-actions button,.sim-actions button,.focus-actions button,.flight-actions button,.sports-actions button,.transfer-actions button,.screen-record-actions button{flex:1;height:43px;border:1px solid rgba(30,38,58,.08);border-radius:14px;background:rgba(255,255,255,.76);font-size:10px;font-weight:800;cursor:pointer}.timer-controls .primary,.alarm-actions .primary,.payment-actions .primary,.game-actions .primary,.sim-actions .primary,.focus-actions .primary,.flight-actions .primary,.sports-actions .primary,.transfer-actions .primary,.screen-record-actions .primary{border-color:transparent;background:var(--accent);color:#fff}
+.alarm-scene{text-align:center;background:radial-gradient(circle at 50% 23%,rgba(255,180,71,.24),transparent 28%),linear-gradient(170deg,#fff9eb,#f6e9cc)}.alarm-sun{width:130px;height:130px;margin:27px auto 12px;border-radius:50%;background:radial-gradient(circle,#fff8cf 0 34%,#ffd873 35% 55%,rgba(255,185,65,.13) 56% 100%);box-shadow:0 0 60px rgba(255,177,54,.28)}.alarm-date{font-size:9px;color:#9c8665}.alarm-scene h2{margin:8px 0 0;font-size:54px;letter-spacing:-3px}.alarm-scene>p{margin:2px 0 20px;color:#8f7c60;font-size:11px}.alarm-weather{margin:0 24px;padding:14px;border-radius:18px;background:rgba(255,255,255,.58);display:flex;align-items:center;gap:12px;text-align:left}.alarm-weather>span{font-size:28px}.alarm-weather strong,.alarm-weather small{display:block}.alarm-weather strong{font-size:11px}.alarm-weather small{font-size:8px;color:#9b896d;margin-top:5px}
+
+/* Navigation */
+.navigation-scene{background:#eaf0f2}.nav-map{position:absolute;inset:0 0 168px;overflow:hidden;background:linear-gradient(135deg,#e6ecee,#d6e2e5)}.nav-map .map-grid{opacity:.8}.nav-map .map-water{right:-130px}.nav-route{position:absolute;left:100px;top:215px;width:150px;height:165px;border-left:7px solid var(--accent);border-top:7px solid var(--accent);border-radius:40px 0 0 0;transform:rotate(13deg);filter:drop-shadow(0 2px 3px rgba(var(--accent-rgb),.28))}.nav-car,.nav-destination{position:absolute;display:grid;place-items:center;border-radius:50%;box-shadow:0 8px 22px rgba(40,60,85,.18)}.nav-car{left:89px;top:367px;width:36px;height:36px;background:#fff;color:var(--accent);transform:rotate(8deg)}.nav-destination{left:237px;top:202px;width:29px;height:29px;background:var(--accent);color:#fff}.nav-instruction{position:absolute;z-index:5;top:75px;left:14px;right:14px;padding:17px;border-radius:22px;background:#142033;color:#fff;display:flex;align-items:center;gap:15px;box-shadow:0 16px 32px rgba(29,45,68,.2)}.nav-instruction>span{font-size:34px;color:var(--accent)}.nav-instruction small,.nav-instruction strong{display:block}.nav-instruction small{font-size:9px;color:#8f9aab}.nav-instruction strong{font-size:13px;margin-top:5px}.nav-bottom{position:absolute;left:0;right:0;bottom:0;height:174px;padding:22px;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -12px 38px rgba(33,49,68,.12)}.nav-bottom>div:first-child strong,.nav-bottom>div:first-child span{display:block}.nav-bottom>div:first-child strong{font-size:27px}.nav-bottom>div:first-child span{font-size:9px;color:#7b8390;margin-top:5px}.nav-buttons{display:flex;gap:9px;margin-top:21px}.nav-buttons button{flex:1;height:40px;border:1px solid #e3e7ec;background:#fff;border-radius:13px;font-size:9px;font-weight:800}.nav-buttons button:last-child{background:#171b24;color:#fff;border-color:transparent}
+
+/* Screen recording */
+.screenrecord-scene{background:#161b28}.fake-wallpaper{position:absolute;inset:0;background:radial-gradient(circle at 25% 25%,rgba(96,123,255,.52),transparent 32%),radial-gradient(circle at 74% 62%,rgba(255,82,120,.32),transparent 32%),linear-gradient(155deg,#101829,#1e223b 55%,#0b0f19)}.fake-clock{padding-top:100px;text-align:center;color:#fff;font-size:51px;font-weight:300;letter-spacing:-2px}.fake-clock small{display:block;font-size:9px;letter-spacing:.3px;margin-top:5px;color:#bdc4d4}.fake-app-grid{display:grid;grid-template-columns:repeat(3,48px);justify-content:center;gap:27px;margin-top:115px}.fake-app-grid span{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;font-size:19px;backdrop-filter:blur(15px)}.screen-record-panel{position:absolute;left:13px;right:13px;bottom:14px;padding:17px;border-radius:24px;background:rgba(247,249,255,.96);box-shadow:0 18px 50px rgba(0,0,0,.32)}.screen-record-head{display:flex;align-items:center;gap:12px}.screen-record-head strong,.screen-record-head small{display:block}.screen-record-head strong{font-size:12px}.screen-record-head small{font-size:9px;color:#848b98;margin-top:4px}.record-sources{display:flex;gap:8px;margin:14px 0}.record-sources span{flex:1;padding:9px;border-radius:11px;background:#edf0f6;font-size:8px;color:#737b8a}.record-sources b{float:right;color:#e4485c}.screen-record-actions{margin:0}
+
+/* Hotspot */
+.hotspot-hero{text-align:center;padding:18px 20px 9px}.hotspot-rings{width:145px;height:145px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(var(--accent-rgb),.22) 0 24%,transparent 25% 38%,rgba(var(--accent-rgb),.12) 39% 52%,transparent 53% 68%,rgba(var(--accent-rgb),.07) 69% 100%)}.hotspot-rings span{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:33px;box-shadow:0 15px 35px rgba(var(--accent-rgb),.28)}.hotspot-hero h2{margin:0;font-size:22px}.hotspot-hero p{margin:7px 0 13px;color:#7d8997;font-size:9px}.toggle.big{width:52px;height:29px}.toggle.big::after{width:23px;height:23px;top:3px}.toggle.big.off::after{right:26px}.device-list{margin:10px 18px;padding:5px 13px;border-radius:21px;background:rgba(255,255,255,.75);box-shadow:0 14px 32px rgba(45,75,105,.08)}.device-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid rgba(20,40,70,.07)}.device-row:last-child{border-bottom:0}.device-row>span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#eaf5ff;color:var(--accent)}.device-row>div{flex:1}.device-row strong,.device-row small{display:block}.device-row strong{font-size:10px}.device-row small{font-size:7px;color:#8a96a4;margin-top:4px}.device-row>b{font-size:8px;color:var(--accent)}
+
+/* Transfer */
+.transfer-scene{text-align:center;background:radial-gradient(circle at 50% 33%,rgba(91,124,255,.18),transparent 28%),linear-gradient(160deg,#f7f9ff,#e9edfb)}.transfer-devices{display:flex;align-items:center;justify-content:center;margin:60px 22px 35px}.transfer-device{width:82px;height:82px;border-radius:26px;display:grid;place-items:center;background:#fff;color:var(--accent);font-size:28px;font-weight:900;box-shadow:0 18px 38px rgba(47,63,113,.13)}.transfer-device.sender{background:linear-gradient(145deg,#5b7cff,#784cff);color:#fff}.transfer-beam{width:105px;height:10px;margin:0 -3px;border-radius:999px;background:rgba(91,124,255,.12);position:relative;overflow:hidden}.transfer-beam i{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .4s ease}.transfer-beam span{position:absolute;inset:-11px 0 auto;font-size:22px;color:var(--accent)}.transfer-scene h2{font-size:21px;margin:0}.transfer-scene>p{font-size:9px;color:#80899a}.transfer-percent{display:block;margin:20px 0 14px;font-size:47px;letter-spacing:-3px}.transfer-stats{display:flex;margin:0 32px;padding:14px;border-radius:18px;background:rgba(255,255,255,.75)}.transfer-stats span{flex:1;font-size:12px;font-weight:800}.transfer-stats span+span{border-left:1px solid #e2e5ed}.transfer-stats small{display:block;font-size:7px;color:#8c93a1;margin-top:4px}
+
+/* Earbuds */
+.buds-scene{text-align:center;background:radial-gradient(circle at 50% 33%,rgba(123,99,255,.18),transparent 28%),linear-gradient(165deg,#fbfaff,#eceafb)}.buds-visual{height:210px;margin-top:28px;display:flex;align-items:center;justify-content:center;gap:45px}.earbud{width:56px;height:105px;border-radius:28px 28px 18px 18px;background:linear-gradient(145deg,#fff,#d9d9e8);position:relative;box-shadow:0 20px 38px rgba(57,48,106,.14)}.earbud::before{content:"";position:absolute;width:64px;height:64px;left:-4px;top:-13px;border-radius:50%;background:linear-gradient(145deg,#fff,#deddeb);box-shadow:inset -5px -6px 13px rgba(93,87,128,.09)}.earbud i{position:absolute;z-index:2;left:15px;top:5px;width:27px;height:27px;border-radius:50%;background:radial-gradient(circle,#25253a 0 28%,#8883ad 30% 40%,#e9e8f1 42%)}.earbud.right{transform:rotate(-7deg)}.earbud.left{transform:rotate(7deg)}.buds-scene h2{margin:0;font-size:23px}.buds-scene>p{font-size:9px;color:#858198}.battery-pills{display:flex;gap:7px;justify-content:center;margin:18px 18px}.battery-pills span{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.75);font-size:8px}.battery-pills strong{color:var(--accent);margin-left:4px}.noise-modes{display:flex;margin:0 18px;padding:4px;border-radius:15px;background:rgba(68,61,105,.08)}.noise-modes button{flex:1;height:35px;border:0;border-radius:11px;background:transparent;color:#817d93;font-size:8px;font-weight:800}.noise-modes button.active{background:#fff;color:var(--accent);box-shadow:0 7px 18px rgba(56,48,105,.1)}
+
+/* Payment */
+.payment-scene{text-align:center;background:linear-gradient(165deg,#f5fff9,#e7f8ef)}.payment-check{width:92px;height:92px;margin:38px auto 20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:43px;box-shadow:0 20px 45px rgba(34,191,120,.25)}.payment-scene h2{margin:0;font-size:25px}.payment-scene>p{margin:7px 0;color:#72867b;font-size:10px}.payment-amount{display:block;font-size:38px;letter-spacing:-2px;margin:18px 0}.wallet-card{margin:0 24px;padding:18px;border-radius:21px;background:linear-gradient(145deg,#17231e,#2b493b);color:#fff;display:flex;justify-content:space-between;text-align:left;box-shadow:0 18px 35px rgba(20,50,38,.16)}.wallet-card span,.wallet-card strong{display:block}.wallet-card span{font-size:7px;letter-spacing:1.3px;color:#8db9a3}.wallet-card strong{font-size:13px;margin-top:20px}.wallet-card>b{align-self:flex-end;font-size:12px}.payment-info{margin:14px 24px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.62)}.payment-info span{display:flex;justify-content:space-between;padding:6px 0;color:#77867e;font-size:8px}.payment-info b{color:#283830}.payment-info .success{color:var(--accent)}
+
+/* Game */
+.game-scene{color:#fff;background:radial-gradient(circle at 85% 16%,rgba(167,92,255,.34),transparent 30%),linear-gradient(160deg,#13101c,#24143b 52%,#0b0b11)}.game-scene .phone-app-header div span,.game-scene .phone-app-header>small{color:#a99cb9}.game-banner{margin:18px;padding:22px;border-radius:25px;background:linear-gradient(140deg,rgba(175,90,255,.33),rgba(41,28,62,.45));display:flex;align-items:center;gap:16px;border:1px solid rgba(255,255,255,.08)}.game-banner>span{width:68px;height:68px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(145deg,#bc67ff,#5e36e8);font-size:31px;box-shadow:0 14px 28px rgba(137,63,237,.28)}.game-banner small{font-size:7px;letter-spacing:1.2px;color:#bca9cf}.game-banner h2{margin:4px 0;font-size:22px}.game-banner p{margin:0;color:#aa9eb8;font-size:8px}.game-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 18px}.game-metrics>div{padding:17px 8px;border-radius:18px;text-align:center;background:rgba(255,255,255,.055)}.game-metrics strong{display:block;font-size:21px}.game-metrics span{font-size:7px;color:#91889c}.game-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 18px}.game-tools button{height:53px;border:0;border-radius:16px;background:rgba(255,255,255,.055);color:#b8afc2;text-align:left;padding:0 13px;font-size:8px}.game-tools b{display:block;margin-top:5px;color:var(--accent)}.game-actions button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.05);color:#fff}
+
+/* SIM */
+.sim-scene{background:linear-gradient(165deg,#f7fbff,#e9f2fb)}.network-context{margin:20px 18px 12px;padding:14px;border-radius:18px;background:#15243a;color:#fff;display:flex;align-items:center;gap:12px}.network-context>span{font-size:25px}.network-context strong,.network-context small{display:block}.network-context strong{font-size:10px}.network-context small{font-size:7px;color:#95a3b6;margin-top:5px}.sim-cards{display:grid;gap:10px;margin:0 18px}.sim-cards article{position:relative;padding:16px;border-radius:20px;background:rgba(255,255,255,.8);border:1px solid rgba(30,60,90,.07)}.sim-cards article.recommended{border-color:rgba(var(--accent-rgb),.38);box-shadow:0 14px 30px rgba(var(--accent-rgb),.1)}.sim-cards em{position:absolute;right:12px;top:12px;padding:5px 7px;border-radius:8px;background:var(--accent);color:#fff;font-size:7px;font-style:normal;font-weight:800}.sim-title{display:flex;align-items:center;gap:10px}.sim-title>span{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#172437;color:#fff;font-weight:900}.sim-title strong,.sim-title small{display:block}.sim-title strong{font-size:12px}.sim-title small{font-size:7px;color:#8793a1;margin-top:3px}.quality-row{display:flex;justify-content:space-between;margin-top:13px;font-size:8px;color:#788594}.quality-row b{font-size:12px;color:#1c2938}.quality-bar{height:7px;margin:7px 0;border-radius:999px;background:#e8edf2;overflow:hidden}.quality-bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}.sim-cards article:first-child .quality-bar i{opacity:.43}.sim-detail{display:flex;justify-content:space-between;color:#8b96a2;font-size:7px}.sim-reason{margin:10px 18px;padding:11px 13px;border-radius:14px;background:rgba(var(--accent-rgb),.09);color:#5f6f80;font-size:8px}.sim-reason strong{color:var(--accent)}
+
+/* Focus */
+.focus-scene{text-align:center;color:#fff;background:radial-gradient(circle at 50% 31%,rgba(108,117,168,.33),transparent 29%),linear-gradient(160deg,#161a2b,#222740 56%,#0c0e17)}.focus-scene .phone-app-header div span,.focus-scene .phone-app-header>small{color:#9299b6}.focus-orb{width:185px;height:185px;margin:23px auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#6c75a8 0 19%,rgba(108,117,168,.26) 20% 40%,rgba(108,117,168,.08) 41% 64%,transparent 65%);box-shadow:0 0 70px rgba(108,117,168,.2)}.focus-orb span{font-size:55px}.focus-scene h2{margin:0;font-size:24px}.focus-scene>strong{display:block;margin:14px 0 4px;font-size:40px;letter-spacing:-2px}.focus-scene>p{color:#8e95aa;font-size:9px}.focus-rules{margin:22px 23px;padding:14px;border-radius:19px;background:rgba(255,255,255,.055);text-align:left}.focus-rules span{display:block;padding:7px;color:#afb5c7;font-size:8px;border-bottom:1px solid rgba(255,255,255,.05)}.focus-rules span:last-child{border-bottom:0;color:#777f96}.focus-actions button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.05);color:#fff}
+
+/* Flight */
+.flight-scene{background:linear-gradient(165deg,#f7fbff,#e8f1fa)}.flight-card{margin:18px;padding:19px;border-radius:24px;background:#fff;box-shadow:0 17px 38px rgba(45,71,105,.1)}.flight-card-head{display:flex;justify-content:space-between;font-size:9px}.flight-card-head b{color:#1aa06b}.airport-row{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;margin:26px 0 18px;text-align:center}.airport-row strong,.airport-row small{display:block}.airport-row strong{font-size:29px}.airport-row small{font-size:8px;color:#8a95a2}.plane-path{position:relative;border-top:1px dashed #c8d1dc;margin-top:9px}.plane-path i{position:absolute;left:44%;top:-12px;color:var(--accent)}.plane-path span{display:block;margin-top:10px;font-size:7px;color:#8e99a7}.flight-times{display:flex;justify-content:space-between;border-top:1px solid #eef1f4;padding-top:13px}.flight-times span{text-align:left;font-size:12px;font-weight:800}.flight-times span:last-child{text-align:right}.flight-times small{display:block;font-size:7px;color:#909aa7;margin-top:3px}.boarding-alert{margin:0 18px;padding:14px;border-radius:18px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:13px}.boarding-alert>span{width:53px;height:53px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.17);font-size:20px;font-weight:900}.boarding-alert strong,.boarding-alert small{display:block}.boarding-alert strong{font-size:12px}.boarding-alert small{font-size:8px;margin-top:5px;color:rgba(255,255,255,.75)}.boarding-pass-mini{margin:12px 18px;padding:14px;border-radius:18px;background:rgba(255,255,255,.77);display:grid;grid-template-columns:1fr .5fr;gap:10px}.boarding-pass-mini small,.boarding-pass-mini strong{display:block}.boarding-pass-mini small{font-size:7px;color:#909aa6}.boarding-pass-mini strong{font-size:10px;margin-top:4px}.barcode{grid-column:1/-1;height:36px;background:repeating-linear-gradient(90deg,#17202e 0 2px,transparent 2px 4px,#17202e 4px 5px,transparent 5px 8px)}
+
+/* Sports */
+.sports-scene{text-align:center;background:linear-gradient(165deg,#fff8f6,#f4e7e3)}.match-meta{display:inline-block;margin-top:20px;padding:6px 10px;border-radius:999px;background:rgba(var(--accent-rgb),.1);color:var(--accent);font-size:8px;font-weight:800}.scoreboard{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;margin:30px 20px 22px}.scoreboard>div{display:flex;flex-direction:column;align-items:center;gap:9px}.scoreboard>div strong{font-size:10px}.scoreboard h2{font-size:40px;letter-spacing:-2px}.scoreboard h2 span{color:#b5aaa7;font-weight:400}.flag{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:900;box-shadow:0 13px 28px rgba(90,60,50,.12)}.flag.nga{background:linear-gradient(90deg,#16a568 0 33%,#fff 33% 66%,#16a568 66%)}.flag.gha{background:linear-gradient(#d83e3e 0 33%,#f5c641 33% 66%,#27764a 66%)}.goal-alert{margin:0 20px;padding:15px;border-radius:18px;background:#1a2028;color:#fff;display:flex;align-items:center;text-align:left;gap:13px}.goal-alert>span{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;background:var(--accent);font-size:20px}.goal-alert strong{font-size:10px;color:var(--accent)}.goal-alert p{margin:4px 0 0;font-size:11px}.match-stats{margin:14px 20px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.64)}.match-stats>div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(50,40,40,.06);font-size:8px}.match-stats>div:last-child{border-bottom:0}.match-stats span{color:#928783}.sports-actions{margin-top:14px}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulseAccent { 0%,100%{box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16)}50%{box-shadow:0 0 0 9px rgba(var(--accent-rgb),0)} }
+@keyframes bell { from{transform:rotate(-8deg)}to{transform:rotate(8deg)} }
+
+@media (max-width:1120px){
+  .scenario-inspector{position:relative;top:auto}.scenario-list{max-height:none;overflow:visible}.hero-stats{justify-content:center}
+}
+@media (max-width:760px){
+  .hero-stats{justify-content:flex-start}.hero-stats>div{flex:1;min-width:100px}.scenario-toolbar{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}.filter-chip{white-space:nowrap}.phone-app-header{padding-top:82px}
+}
+
+</style>
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TECNO 首页">
+      <span class="brand-mark">TECNO</span>
+      <span class="brand-sub">HiOS 16 · Smart Capsule Lab</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#demo">交互演示</a>
+      <a href="#scenarios">场景矩阵</a>
+      <a href="#ecosystem">生态接入</a>
+      <a href="#principles">设计原则</a>
+    </nav>
+    <button id="autoPlayBtn" class="pill-button primary" type="button" aria-pressed="false">
+      <span class="play-dot"></span>
+      <span id="autoPlayLabel">自动演示</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="demo">
+      <div class="hero-copy">
+        <span class="eyebrow">ONE CAPSULE · TWENTY LIVE SCENARIOS</span>
+        <h1>让系统状态与第三方服务，<br /><span>在同一个灵动岛里自然发生</span></h1>
+        <p>
+          从录音、充电、音乐、电话、计时器，到导航、文件传输、耳机连接、双卡智选，
+          再到 Chowdeck、Uber、Bolt、航班与体育比分，用统一视觉和交互语言覆盖高频场景。
+        </p>
+        <div class="hero-actions">
+          <button class="pill-button primary" id="startDemoBtn" type="button">开始体验 20 个场景</button>
+          <button class="pill-button ghost" id="expandIslandBtn" type="button">展开灵动岛</button>
+        </div>
+        <div class="hero-notice">
+          <span>概念原型</span>
+          <p>第三方品牌场景用于展示潜在合作方式，不代表相关合作已经上线。</p>
+        </div>
+        <div class="hero-stats" aria-label="原型覆盖范围">
+          <div><strong>15</strong><span>系统与连接场景</span></div>
+          <div><strong>5</strong><span>第三方实时服务</span></div>
+          <div><strong>1</strong><span>统一组件规范</span></div>
+        </div>
+      </div>
+
+      <div class="demo-stage">
+        <div class="stage-glow"></div>
+        <div class="phone-shell" id="phoneShell">
+          <div class="phone-bezel">
+            <div class="phone-screen" id="phoneScreen">
+              <div class="status-bar">
+                <span id="statusTime">09:41</span>
+                <div class="status-icons" aria-label="网络与电量状态">
+                  <span>▮▮▮▯</span>
+                  <span>4G</span>
+                  <span class="battery-mini"><i></i></span>
+                </div>
+              </div>
+
+              <div class="dynamic-island" id="dynamicIsland" role="button" tabindex="0" aria-expanded="true" aria-label="展开或收起灵动岛">
+                <div class="island-camera" aria-hidden="true"></div>
+                <div class="island-content">
+                  <div class="island-collapsed">
+                    <div class="island-app-icon" id="islandAppIcon">●</div>
+                    <div class="collapsed-text">
+                      <strong id="collapsedTitle">正在录音</strong>
+                      <span id="collapsedMeta">00:12</span>
+                    </div>
+                    <div class="collapsed-live" id="collapsedLive"><i></i><i></i><i></i><i></i></div>
+                  </div>
+
+                  <div class="island-expanded">
+                    <div class="expanded-head">
+                      <div class="expanded-app">
+                        <div class="island-app-icon large" id="expandedAppIcon">●</div>
+                        <div>
+                          <span class="island-kicker" id="islandKicker">HiOS 录音机</span>
+                          <h3 id="islandTitle">正在录音</h3>
+                        </div>
+                      </div>
+                      <span class="island-badge" id="islandBadge">LIVE</span>
+                    </div>
+                    <p id="islandDescription">采访录音已持续 00:12，点击暂停或结束。</p>
+                    <div class="island-visual" id="islandVisual" aria-hidden="true"></div>
+                    <div class="island-actions" id="islandActions"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="app-scene" id="appScene" aria-live="polite"></div>
+              <div class="toast" id="toast" role="status"></div>
+            </div>
+          </div>
+          <div class="phone-label">TECNO</div>
+        </div>
+
+        <div class="scenario-orbit" aria-hidden="true">
+          <span class="orbit-dot dot-a"></span>
+          <span class="orbit-dot dot-b"></span>
+          <span class="orbit-dot dot-c"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="scenario-section" id="scenarios">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">SCENARIO MATRIX</span>
+          <h2>选择场景，观察灵动岛如何响应</h2>
+        </div>
+        <p>折叠态只保留来源、核心状态与关键数字；展开态最多提供两个高频操作。</p>
+      </div>
+
+      <div class="scenario-toolbar" role="group" aria-label="筛选场景">
+        <button class="filter-chip active" type="button" data-filter="all">全部 20</button>
+        <button class="filter-chip" type="button" data-filter="system">系统控制</button>
+        <button class="filter-chip" type="button" data-filter="connectivity">设备与连接</button>
+        <button class="filter-chip" type="button" data-filter="live">实时活动</button>
+        <button class="filter-chip" type="button" data-filter="partner">第三方生态</button>
+      </div>
+
+      <div class="scenario-layout">
+        <div class="scenario-list" id="scenarioList" role="tablist" aria-label="灵动岛场景"></div>
+
+        <aside class="scenario-inspector" id="scenarioInspector">
+          <div class="inspector-preview" id="inspectorPreview">
+            <div class="inspector-phone-viewport" id="inspectorPhoneHost" aria-label="当前场景手机预览"></div>
+          </div>
+          <div class="inspector-detail-card">
+            <div class="inspector-topline">
+              <span class="inspector-tag" id="inspectorTag">系统原生事件</span>
+              <span class="inspector-step" id="inspectorStep">01 / 20</span>
+            </div>
+            <h3 id="inspectorTitle">录音不中断，状态随时可控</h3>
+            <p id="inspectorText">用户离开录音界面后，灵动岛仍持续显示录音时长与波形，并提供暂停、结束等高频操作。</p>
+            <div class="flow-line">
+              <span id="flowSource">HiOS Recorder</span>
+              <i></i>
+              <span>Live Event Contract</span>
+              <i></i>
+              <span>Smart Capsule</span>
+            </div>
+            <div class="inspector-points" id="inspectorPoints"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="ecosystem" id="ecosystem">
+      <div class="ecosystem-copy">
+        <span class="eyebrow">UNIFIED EVENT BRIDGE</span>
+        <h2>系统能力与第三方服务，共用一套事件协议</h2>
+        <p>
+          HiOS 统一定义来源、状态、进度、时间、优先级和操作。系统服务可以直接发布，
+          第三方则通过通知、深链、合作 SDK 或服务端回调接入。
+        </p>
+        <div class="contract-code" aria-label="概念事件协议示例">
+          <div class="code-head"><span></span><span></span><span></span><strong>live-event.json</strong></div>
+          <pre><code>{
+  "source": "uber",
+  "event": "ride.driver_arriving",
+  "title": "司机即将到达",
+  "etaMinutes": 2,
+  "priority": "time_sensitive",
+  "actions": ["call_driver", "share_landmark"]
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="ecosystem-grid">
+        <article class="integration-card ready">
+          <div class="integration-head"><span>01</span><strong>系统事件</strong></div>
+          <h3>HiOS 原生能力</h3>
+          <p>录音、电话、充电、计时器、热点、屏幕录制等由系统直接发布，可靠性与优先级最高。</p>
+          <div class="integration-meter"><i style="width:100%"></i></div>
+          <small>接入方式：System Service</small>
+        </article>
+        <article class="integration-card">
+          <div class="integration-head"><span>02</span><strong>标准通知</strong></div>
+          <h3>Android Live Update</h3>
+          <p>导航、配送、打车等持续活动可通过进度型与实时更新通知映射至状态胶囊。</p>
+          <div class="integration-meter"><i style="width:84%"></i></div>
+          <small>接入方式：Notification / Live Update</small>
+        </article>
+        <article class="integration-card">
+          <div class="integration-head"><span>03</span><strong>本地生态</strong></div>
+          <h3>Chowdeck 等服务</h3>
+          <p>通过合作 SDK 或 Webhook 同步备餐、取餐、配送与到达事件，保留平台品牌识别。</p>
+          <div class="integration-meter"><i style="width:66%"></i></div>
+          <small>接入方式：Partner SDK / Webhook</small>
+        </article>
+        <article class="integration-card caution">
+          <div class="integration-head"><span>04</span><strong>差异化能力</strong></div>
+          <h3>AI 场景编排</h3>
+          <p>根据场景、时效、网络与用户习惯判断何时展开、合并或降级，避免频繁打扰。</p>
+          <div class="integration-meter"><i style="width:58%"></i></div>
+          <small>接入方式：Context Engine</small>
+        </article>
+      </div>
+    </section>
+
+    <section class="principles" id="principles">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">DESIGN SYSTEM</span>
+          <h2>统一的不是颜色，而是信息秩序</h2>
+        </div>
+      </div>
+      <div class="principle-grid">
+        <article><span>01</span><h3>一眼读懂</h3><p>折叠态只保留来源、状态和数字，不在狭窄区域堆叠完整通知。</p></article>
+        <article><span>02</span><h3>一步完成</h3><p>展开态最多提供两个高频操作，复杂任务仍回到对应应用完成。</p></article>
+        <article><span>03</span><h3>场景排序</h3><p>电话、导航、支付等高优先级事件覆盖普通媒体状态，并可并行显示。</p></article>
+        <article><span>04</span><h3>隐私可控</h3><p>位置、麦克风、支付与联系人信息仅在授权后显示或执行。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>TECNO Smart Capsule Concept</strong><span>Interactive Web Prototype · 2026</span></div>
+    <p>本页面为产品概念演示，品牌名称仅用于说明潜在生态场景。</p>
+  </footer>
+
+  <script>
+const scenarios = {
+  recording: {
+    index: 1, categories: ['system'], accent: '#e94b68', rgb: '233,75,104', soft: '#fff0f3', icon: '●',
+    name: '录音', subtitle: 'HiOS 录音机', state: '系统级', stateClass: '',
+    collapsedTitle: '正在录音', collapsedMeta: '00:12', kicker: 'HiOS 录音机', title: '正在录音', badge: 'LIVE',
+    description: '采访录音已持续 00:12，点击暂停或结束。', tag: '系统原生事件',
+    inspectorTitle: '录音不中断，状态随时可控',
+    inspectorText: '用户离开录音界面后，灵动岛仍持续显示录音时长与波形，并提供暂停、结束等高频操作。',
+    flowSource: 'HiOS Recorder', points: [['后台持续','离开应用后保持录音'],['即时控制','暂停与结束无需返回'],['隐私提示','明确显示麦克风占用'],['信息克制','折叠态只显示时长']],
+    actions: [{label:'暂停',action:'pauseRecording'},{label:'结束录音',action:'stopRecording',primary:true}], visual: 'wave', render: renderRecording
+  },
+  charging: {
+    index: 2, categories: ['system'], accent: '#59e5aa', rgb: '89,229,170', soft: '#eafff6', icon: '⚡',
+    name: '充电', subtitle: 'HiOS 智能充电', state: '系统级', stateClass: '',
+    collapsedTitle: '超级快充', collapsedMeta: '68% · 18 min', kicker: 'HiOS 智能充电', title: '正在快速充电', badge: '68%',
+    description: '预计 18 分钟充至 80%，温度与功率处于安全范围。', tag: '系统原生事件',
+    inspectorTitle: '充电状态更直观，也更可控', inspectorText: '连接充电器时展示电量、预计时间、功率与温度，并允许用户快速开启智能充电保护。',
+    flowSource: 'Battery Service', points: [['实时电量','持续显示百分比'],['预计时间','快速了解充电进度'],['温控状态','说明降速或高温原因'],['电池保护','一键启用智能保护']],
+    actions: [{label:'充电设置',action:'showChargeSettings'},{label:'开启保护',action:'toggleChargeProtect',primary:true}], visual: 'battery', render: renderCharging
+  },
+  music: {
+    index: 3, categories: ['system'], accent: '#9b5cff', rgb: '155,92,255', soft: '#f4edff', icon: '♫',
+    name: '音乐播放', subtitle: 'Spotify / Boomplay', state: '高频', stateClass: 'live',
+    collapsedTitle: '正在播放', collapsedMeta: 'Calm Down', kicker: 'Boomplay · Rema', title: 'Calm Down', badge: 'PLAY',
+    description: '音乐正在后台播放，可快速暂停、切歌或返回播放器。', tag: '媒体会话',
+    inspectorTitle: '音乐始终在手边，但不占据屏幕', inspectorText: '灵动岛显示歌曲、播放状态和基础控制；展开后提供暂停与下一首，复杂操作回到播放器。',
+    flowSource: 'Media Session', points: [['曲目信息','显示歌曲与艺术家'],['播放控制','暂停与切歌一步完成'],['多播放器','适配本地与第三方音乐'],['状态合并','通话时自动降低优先级']],
+    actions: [{label:'暂停',action:'toggleMusic'},{label:'下一首',action:'nextTrack',primary:true}], visual: 'media', render: renderMusic
+  },
+  call: {
+    index: 4, categories: ['system'], accent: '#35d48a', rgb: '53,212,138', soft: '#eafff5', icon: '☎',
+    name: '通话', subtitle: '来电与通话中', state: '高优先级', stateClass: 'urgent',
+    collapsedTitle: '通话中', collapsedMeta: 'Daniel · 00:18', kicker: '电话 · SIM 1', title: 'Daniel', badge: 'CALL',
+    description: '当前通话已持续 00:18，可静音或结束通话。', tag: '系统高优先级事件',
+    inspectorTitle: '通话覆盖普通状态，核心控制触手可及', inspectorText: '来电时显示联系人与接听操作；通话中持续显示时长，并提供静音和挂断。',
+    flowSource: 'Telecom Service', points: [['来电识别','显示联系人与号码'],['通话计时','持续呈现时长'],['快速控制','静音与挂断'],['优先级最高','临时覆盖普通活动']],
+    actions: [{label:'静音',action:'toggleMute'},{label:'挂断',action:'endCall',primary:true}], visual: 'call', render: renderCall
+  },
+  timer: {
+    index: 5, categories: ['system','live'], accent: '#ff9d3f', rgb: '255,157,63', soft: '#fff4e7', icon: '◷',
+    name: '计时器', subtitle: '倒计时与秒表', state: '系统级', stateClass: '',
+    collapsedTitle: '计时器', collapsedMeta: '08:42', kicker: '时钟 · 厨房计时器', title: '剩余 08:42', badge: 'TIMER',
+    description: '倒计时正在后台运行，可暂停或取消。', tag: '系统实时活动',
+    inspectorTitle: '倒计时离开时钟应用后仍然可见', inspectorText: '计时器持续显示剩余时间，结束前提高提醒优先级，展开后可暂停或取消。',
+    flowSource: 'Clock Service', points: [['剩余时间','折叠态秒级更新'],['临近结束','自动提高视觉优先级'],['快捷暂停','无需进入时钟应用'],['多计时器','显示最近结束项目']],
+    actions: [{label:'暂停',action:'toggleTimer'},{label:'取消',action:'cancelTimer',primary:true}], visual: 'timer', render: renderTimer
+  },
+  alarm: {
+    index: 6, categories: ['system'], accent: '#ffb447', rgb: '255,180,71', soft: '#fff7e8', icon: '⏰',
+    name: '闹钟', subtitle: '响铃与稍后提醒', state: '系统级', stateClass: '',
+    collapsedTitle: '闹钟响铃', collapsedMeta: '07:30', kicker: '时钟 · 工作日', title: '早上好', badge: '07:30',
+    description: '工作日闹钟正在响铃，可稍后提醒或停止。', tag: '系统高优先级事件',
+    inspectorTitle: '响铃操作保持清晰，不制造误触', inspectorText: '闹钟触发时扩大胶囊并提供“稍后提醒”和“停止”，避免用户在锁屏与应用之间寻找入口。',
+    flowSource: 'Alarm Manager', points: [['响铃强化','主动展开并震动'],['稍后提醒','默认提供常用时长'],['停止确认','操作结果即时反馈'],['日程关联','显示工作日或标签']],
+    actions: [{label:'稍后 10 分钟',action:'snoozeAlarm'},{label:'停止',action:'stopAlarm',primary:true}], visual: 'alarm', render: renderAlarm
+  },
+  navigation: {
+    index: 7, categories: ['live'], accent: '#4d7dff', rgb: '77,125,255', soft: '#edf3ff', icon: '➤',
+    name: '导航', subtitle: '转向与剩余路程', state: '实时活动', stateClass: 'live',
+    collapsedTitle: '前方右转', collapsedMeta: '180 m', kicker: '地图 · 驾车导航', title: '前方右转进入 Broad Street', badge: '12 MIN',
+    description: '距离下一个路口 180 米，全程剩余 4.2 公里。', tag: '实时活动',
+    inspectorTitle: '把下一步路线放在最容易看到的位置', inspectorText: '导航时折叠态持续显示转向和距离，展开后提供路线总览与结束导航。',
+    flowSource: 'Navigation Session', points: [['下一转向','只显示当前最重要指令'],['剩余路程','时间与距离同步更新'],['语音状态','显示静音或播报'],['后台连续','切换应用后仍保持']],
+    actions: [{label:'路线总览',action:'routeOverview'},{label:'结束导航',action:'endNavigation',primary:true}], visual: 'route', render: renderNavigation
+  },
+  screenrecord: {
+    index: 8, categories: ['system'], accent: '#ff5367', rgb: '255,83,103', soft: '#fff0f2', icon: '▣',
+    name: '屏幕录制', subtitle: '录屏与麦克风状态', state: '系统级', stateClass: '',
+    collapsedTitle: '屏幕录制', collapsedMeta: '00:36', kicker: 'HiOS 屏幕录制', title: '正在录制屏幕', badge: 'REC',
+    description: '已录制 00:36，设备声音与麦克风均已开启。', tag: '隐私敏感系统事件',
+    inspectorTitle: '让录屏状态始终明确可见', inspectorText: '红色状态持续提示屏幕和麦克风正在被录制，展开后可暂停或结束，降低误录风险。',
+    flowSource: 'Screen Capture', points: [['持续提示','避免用户忘记录屏状态'],['音源说明','设备声音与麦克风可见'],['快捷暂停','临时隐藏敏感内容'],['结束保存','完成后告知文件位置']],
+    actions: [{label:'暂停',action:'toggleScreenRecord'},{label:'结束并保存',action:'stopScreenRecord',primary:true}], visual: 'record', render: renderScreenRecord
+  },
+  hotspot: {
+    index: 9, categories: ['connectivity'], accent: '#3fa7ff', rgb: '63,167,255', soft: '#edf8ff', icon: '⌁',
+    name: '个人热点', subtitle: '连接设备与流量', state: '连接', stateClass: 'connect',
+    collapsedTitle: '个人热点', collapsedMeta: '2 台设备', kicker: '网络共享 · TECNO-CAMON', title: '个人热点已开启', badge: '2 DEV',
+    description: '已有 2 台设备连接，本次共享已使用 186 MB。', tag: '设备与连接',
+    inspectorTitle: '热点连接数量与流量一眼可见', inspectorText: '用户无需进入设置即可看到连接设备、共享流量，并快速关闭热点或分享密码。',
+    flowSource: 'Tethering Service', points: [['设备数量','实时显示连接数量'],['流量统计','避免意外消耗套餐'],['快速关闭','异常连接时立即断开'],['密码分享','二维码或附近分享']],
+    actions: [{label:'分享密码',action:'shareHotspot'},{label:'关闭热点',action:'toggleHotspot',primary:true}], visual: 'network', render: renderHotspot
+  },
+  transfer: {
+    index: 10, categories: ['connectivity','live'], accent: '#5b7cff', rgb: '91,124,255', soft: '#eef2ff', icon: '⇄',
+    name: '文件传输', subtitle: 'Quick Share / FreeLink', state: '连接', stateClass: 'connect',
+    collapsedTitle: '正在接收文件', collapsedMeta: '68% · 12 MB/s', kicker: 'Quick Share · From Amina', title: '正在接收 24 个文件', badge: '68%',
+    description: '照片与视频正在传输，预计还需 14 秒。', tag: '跨设备实时活动',
+    inspectorTitle: '传输进度不中断，完成后立即可用', inspectorText: '文件传输时展示来源、进度与速度；完成后可直接打开文件夹，失败时提供重试。',
+    flowSource: 'Nearby Share', points: [['传输进度','百分比与速度同步'],['设备识别','明确显示发送方'],['失败恢复','断点续传或重试'],['完成直达','打开相册或文件夹']],
+    actions: [{label:'取消传输',action:'cancelTransfer'},{label:'隐藏到后台',action:'hideTransfer',primary:true}], visual: 'transfer', render: renderTransfer
+  },
+  earbuds: {
+    index: 11, categories: ['connectivity'], accent: '#7b63ff', rgb: '123,99,255', soft: '#f0edff', icon: '◖',
+    name: '耳机连接', subtitle: '电量与降噪模式', state: '连接', stateClass: 'connect',
+    collapsedTitle: 'TECNO Buds 4', collapsedMeta: 'L 82% · R 79%', kicker: 'Bluetooth · TECNO Buds 4', title: '耳机已连接', badge: 'ANC',
+    description: '左右耳电量充足，当前开启主动降噪。', tag: '设备与连接',
+    inspectorTitle: '连接成功、电量与模式一次说明清楚', inspectorText: '耳机连接时短暂展开，持续态可显示电量与降噪模式，避免用户反复进入蓝牙设置。',
+    flowSource: 'Bluetooth Service', points: [['连接确认','明确显示设备名称'],['双耳电量','左右耳与充电盒分开显示'],['降噪切换','快速切换 ANC 模式'],['低电提醒','单耳低电时主动提示']],
+    actions: [{label:'切换降噪',action:'noiseControl'},{label:'设备设置',action:'openBluetooth',primary:true}], visual: 'device', render: renderEarbuds
+  },
+  payment: {
+    index: 12, categories: ['system'], accent: '#22bf78', rgb: '34,191,120', soft: '#ebfff5', icon: '₦',
+    name: '移动支付', subtitle: 'NFC / PalmPay / M-Pesa', state: '隐私敏感', stateClass: 'urgent',
+    collapsedTitle: '支付成功', collapsedMeta: '₦8,450', kicker: 'TECNO Wallet · PalmPay', title: '支付成功', badge: 'DONE',
+    description: '已向 Riverside Market 支付 ₦8,450。', tag: '安全敏感系统事件',
+    inspectorTitle: '支付结果快速确认，敏感信息适度隐藏', inspectorText: '支付时显示验证状态，完成后短暂呈现金额与商户；卡号和账户信息保持隐藏。',
+    flowSource: 'Wallet / NFC', points: [['验证反馈','人脸或指纹状态明确'],['金额确认','避免重复支付'],['隐私保护','隐藏完整账户信息'],['交易直达','可进入账单详情']],
+    actions: [{label:'完成',action:'dismissPayment'},{label:'查看账单',action:'openWallet',primary:true}], visual: 'payment', render: renderPayment
+  },
+  game: {
+    index: 13, categories: ['system'], accent: '#a75cff', rgb: '167,92,255', soft: '#f5edff', icon: '✦',
+    name: '游戏模式', subtitle: '性能、体力与赛事提醒', state: '系统级', stateClass: '',
+    collapsedTitle: '游戏加速', collapsedMeta: '60 FPS · 42 ms', kicker: 'Game Space · MLBB', title: '竞技模式运行中', badge: 'BOOST',
+    description: '帧率稳定在 60 FPS，网络延迟 42 ms，触控增强已开启。', tag: '系统场景模式',
+    inspectorTitle: '性能状态与游戏提醒集中呈现', inspectorText: '游戏内显示帧率、延迟、温度和性能模式；离开游戏后可提醒体力恢复或赛事开始。',
+    flowSource: 'Game Space', points: [['性能监控','帧率、延迟与温度'],['免打扰','屏蔽低优先级通知'],['体力提醒','恢复后提供一键进入'],['网络优化','必要时建议切换网络']],
+    actions: [{label:'关闭加速',action:'toggleGameBoost'},{label:'返回游戏',action:'openGame',primary:true}], visual: 'game', render: renderGame
+  },
+  simswitch: {
+    index: 14, categories: ['connectivity'], accent: '#2f86ff', rgb: '47,134,255', soft: '#edf6ff', icon: '2',
+    name: '双卡智选', subtitle: '网络质量与资费决策', state: 'TECNO 特色', stateClass: 'feature',
+    collapsedTitle: 'Airtel 更稳定', collapsedMeta: '延迟低 46%', kicker: 'AI Network Manager', title: '建议临时切换至 Airtel', badge: 'SMART',
+    description: 'MTN 当前丢包较高，Airtel 预计可降低延迟 46%，不会产生漫游费用。', tag: 'TECNO 差异化概念',
+    inspectorTitle: '不只比较信号格，而是判断真实网络体验', inspectorText: '综合延迟、丢包、资费、剩余流量与业务连续性，在打车、游戏等关键场景给出切换建议。',
+    flowSource: 'AI Network Manager', points: [['综合评分','延迟、丢包、拥堵与信号'],['资费约束','避免高价或漫游网络'],['场景判断','打车与支付优先连续性'],['用户可控','先建议，必要时再自动切换']],
+    actions: [{label:'保持 MTN',action:'keepSim'},{label:'切换 Airtel',action:'switchSim',primary:true}], visual: 'sim', render: renderSimSwitch
+  },
+  focus: {
+    index: 15, categories: ['system'], accent: '#6c75a8', rgb: '108,117,168', soft: '#eff0f7', icon: '☾',
+    name: '专注 / 静音', subtitle: '免打扰与会议模式', state: '系统级', stateClass: '',
+    collapsedTitle: '专注模式', collapsedMeta: '剩余 38 分钟', kicker: 'HiOS Focus · Deep Work', title: '专注模式运行中', badge: 'FOCUS',
+    description: '低优先级通知已静音，重要联系人仍可呼入。', tag: '系统场景模式',
+    inspectorTitle: '静音不是消失，而是清楚说明规则', inspectorText: '进入专注模式时显示剩余时间和允许规则，用户可以提前结束或调整例外联系人。',
+    flowSource: 'Focus Service', points: [['剩余时间','明确专注何时结束'],['允许规则','显示可突破静音的联系人'],['状态可见','避免误以为手机故障'],['快捷结束','临时恢复全部通知']],
+    actions: [{label:'专注设置',action:'focusSettings'},{label:'提前结束',action:'endFocus',primary:true}], visual: 'focus', render: renderFocus
+  },
+  chowdeck: {
+    index: 16, categories: ['partner','live'], accent: '#77c744', rgb: '119,199,68', soft: '#f1ffe9', icon: 'C',
+    name: 'Chowdeck', subtitle: '外卖订单实时进度', state: '合作概念', stateClass: 'partner',
+    collapsedTitle: 'Chowdeck', collapsedMeta: '骑手 6 分钟到达', kicker: 'Chowdeck · Order #CD2381', title: '骑手即将到达', badge: '6 MIN',
+    description: '订单已取餐，骑手正在前往你的地址。', tag: '本地生态合作概念',
+    inspectorTitle: '外卖进度无需反复打开应用', inspectorText: 'Chowdeck 可将备餐、取餐、配送与送达事件同步至 HiOS，用户在任何界面都能看到关键进度。',
+    flowSource: 'Chowdeck Partner', points: [['订单状态','备餐、取餐、配送统一呈现'],['到达提醒','临近送达提高展示优先级'],['联系骑手','重要沟通一步触达'],['低打扰','仅在状态变化时展开']],
+    actions: [{label:'联系骑手',action:'callRider'},{label:'查看订单',action:'openOrder',primary:true}], visual: 'progress', render: () => renderMapScene('chowdeck')
+  },
+  uber: {
+    index: 17, categories: ['partner','live'], accent: '#4e7cff', rgb: '78,124,255', soft: '#edf3ff', icon: 'U',
+    name: 'Uber', subtitle: '接驾与地标分享', state: '合作概念', stateClass: 'partner',
+    collapsedTitle: 'Uber', collapsedMeta: '司机 2 分钟到达', kicker: 'Uber · Toyota Corolla', title: '司机即将到达', badge: '2 MIN',
+    description: '司机正在接近 Riverside Market，可发送更明确的上车地标。', tag: '开放生态合作概念',
+    inspectorTitle: '把“找不到人”变成可操作的提示', inspectorText: '系统识别乘客正在等待车辆后，在灵动岛提供地标分享与联系司机入口，减少接驾沟通成本。',
+    flowSource: 'Uber API / Deep Link', points: [['接驾倒计时','持续显示 ETA'],['地标分享','推荐高辨识度地点'],['车辆信息','显示车型与车牌'],['快速沟通','不离开当前应用联系司机']],
+    actions: [{label:'联系司机',action:'callDriver'},{label:'发送地标',action:'showLandmarks',primary:true}], visual: 'route', render: () => renderMapScene('uber')
+  },
+  bolt: {
+    index: 18, categories: ['partner','live'], accent: '#22c79a', rgb: '34,199,154', soft: '#e9fff8', icon: 'B',
+    name: 'Bolt', subtitle: '司机到达与位置沟通', state: '合作概念', stateClass: 'partner',
+    collapsedTitle: 'Bolt', collapsedMeta: '司机 4 分钟到达', kicker: 'Bolt · Suzuki Swift', title: '司机正在前往', badge: '4 MIN',
+    description: '司机已确认行程，建议保持当前上车点并留意车辆。', tag: '定向商务合作概念',
+    inspectorTitle: '统一体验也能容纳不同平台', inspectorText: '即使第三方能力不同，HiOS 仍可通过合作协议、深链或通知桥接，统一呈现 ETA 与关键操作。',
+    flowSource: 'Bolt Partnership', points: [['状态映射','平台事件转换为统一字段'],['品牌识别','保留平台图标与强调色'],['操作一致','电话、位置与打开应用同序'],['合作可控','按平台权限决定展示深度']],
+    actions: [{label:'分享位置',action:'shareLocation'},{label:'打开 Bolt',action:'openBolt',primary:true}], visual: 'route', render: () => renderMapScene('bolt')
+  },
+  flight: {
+    index: 19, categories: ['partner','live'], accent: '#4285f4', rgb: '66,133,244', soft: '#edf5ff', icon: '✈',
+    name: '航班 / 登机', subtitle: '值机、登机口与延误', state: '实时活动', stateClass: 'live',
+    collapsedTitle: 'KQ 501 开始登机', collapsedMeta: 'Gate C12 · 24 min', kicker: 'Kenya Airways · KQ 501', title: '航班开始登机', badge: 'C12',
+    description: '前往 Gate C12，登机口将在 24 分钟后关闭。', tag: '旅行实时活动',
+    inspectorTitle: '把最容易错过的旅行节点持续放在顶部', inspectorText: '展示值机、安检、登机口变更、延误与行李转盘；临近截止时间时提高提醒强度。',
+    flowSource: 'Airline / Travel App', points: [['登机口变更','实时更新并突出变化'],['截止倒计时','避免错过登机'],['登机牌直达','展开后快速打开二维码'],['行李状态','到达后显示转盘']],
+    actions: [{label:'查看行程',action:'openAirline'},{label:'打开登机牌',action:'viewBoarding',primary:true}], visual: 'flight', render: renderFlight
+  },
+  sports: {
+    index: 20, categories: ['partner','live'], accent: '#ff5a4f', rgb: '255,90,79', soft: '#fff0ee', icon: '⚽',
+    name: '体育比分', subtitle: '实时比分与关键事件', state: '实时活动', stateClass: 'live',
+    collapsedTitle: 'Nigeria 2–1 Ghana', collapsedMeta: '78′ · GOAL', kicker: 'Live Score · AFCON', title: 'Nigeria 2 – 1 Ghana', badge: '78′',
+    description: 'Osimhen 刚刚进球，Nigeria 在第 78 分钟取得领先。', tag: '第三方实时活动',
+    inspectorTitle: '比赛不必常驻前台，关键变化仍不会错过', inspectorText: '持续显示比分与时间，仅在进球、红牌和比赛结束等关键节点短暂展开。',
+    flowSource: 'Sports Live Feed', points: [['比分常驻','折叠态显示比分与时间'],['关键事件','进球、红牌时主动展开'],['关注控制','用户选择球队与赛事'],['低打扰','普通数据变化不弹出']],
+    actions: [{label:'取消关注',action:'unfollowGame'},{label:'打开比赛',action:'openSports',primary:true}], visual: 'score', render: renderSports
+  }
+};
+
+const phoneShell = document.getElementById('phoneShell');
+const inspectorPhoneHost = document.getElementById('inspectorPhoneHost');
+const scenarioInspector = document.getElementById('scenarioInspector');
+const viewFullPhoneBtn = document.getElementById('viewFullPhoneBtn');
+const dynamicIsland = document.getElementById('dynamicIsland');
+const appScene = document.getElementById('appScene');
+const scenarioList = document.getElementById('scenarioList');
+const autoPlayBtn = document.getElementById('autoPlayBtn');
+const startDemoBtn = document.getElementById('startDemoBtn');
+const expandIslandBtn = document.getElementById('expandIslandBtn');
+const autoPlayLabel = document.getElementById('autoPlayLabel');
+const toast = document.getElementById('toast');
+const filterChips = [...document.querySelectorAll('.filter-chip')];
+
+let currentScenario = 'recording';
+let currentFilter = 'all';
+let autoTimer = null;
+let runtimeTimer = null;
+let toastTimer = null;
+let recordingSeconds = 12;
+let recordingPaused = false;
+let callSeconds = 18;
+let callMuted = false;
+let timerSeconds = 522;
+let timerPaused = false;
+let screenSeconds = 36;
+let screenPaused = false;
+let transferProgress = 68;
+let musicPlaying = true;
+let chargeProtection = false;
+let hotspotOn = true;
+let gameBoost = true;
+let noiseMode = 0;
+
+function scenarioEntries(filter = currentFilter) {
+  return Object.entries(scenarios).filter(([, s]) => filter === 'all' || s.categories.includes(filter));
+}
+
+
+let previewSyncFrame = null;
+function syncInspectorPreview() {
+  if (!phoneShell || !inspectorPhoneHost) return;
+  const clone = phoneShell.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.setAttribute('aria-hidden', 'true');
+  clone.classList.add('preview-phone-clone');
+  clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  clone.querySelectorAll('button,[tabindex]').forEach(el => {
+    el.setAttribute('tabindex', '-1');
+    el.setAttribute('aria-hidden', 'true');
+  });
+  inspectorPhoneHost.replaceChildren(clone);
+}
+function scheduleInspectorPreviewSync() {
+  cancelAnimationFrame(previewSyncFrame);
+  previewSyncFrame = requestAnimationFrame(syncInspectorPreview);
+}
+function revealInspectorPreviewOnSmallScreen() {
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    scenarioInspector?.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function renderScenarioCards() {
+  scenarioList.innerHTML = scenarioEntries().map(([key, s]) => `
+    <button class="scenario-card ${key === currentScenario ? 'active' : ''}" type="button" role="tab" data-scenario="${key}" aria-selected="${key === currentScenario}">
+      <span class="scenario-icon" style="background:linear-gradient(145deg,${s.accent},color-mix(in srgb, ${s.accent} 65%, #10131c))">${s.icon}</span>
+      <span class="scenario-copy"><strong>${s.name}</strong><small>${s.subtitle}</small></span>
+      <span class="scenario-state ${s.stateClass || ''}">${s.state}</span>
+    </button>`).join('');
+  scenarioList.querySelectorAll('.scenario-card').forEach(card => card.addEventListener('click', () => {
+    updateScenario(card.dataset.scenario);
+    revealInspectorPreviewOnSmallScreen();
+  }));
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  filterChips.forEach(chip => chip.classList.toggle('active', chip.dataset.filter === filter));
+  const entries = scenarioEntries(filter);
+  if (!entries.some(([key]) => key === currentScenario) && entries.length) currentScenario = entries[0][0];
+  renderScenarioCards();
+  updateScenario(currentScenario, { expand: false, skipRenderCards: true });
+}
+
+function setAccent(s) {
+  document.documentElement.style.setProperty('--accent', s.accent);
+  document.documentElement.style.setProperty('--accent-rgb', s.rgb);
+  document.documentElement.style.setProperty('--accent-soft', s.soft);
+}
+
+function renderIslandVisual(type) {
+  const target = document.getElementById('islandVisual');
+  const visuals = {
+    wave: () => Array.from({length:34},(_,i)=>`<i style="height:${6+((i*11)%21)}px;width:2px;border-radius:4px;background:var(--accent);opacity:${.4+(i%5)*.12};animation:wave ${.65+(i%6)*.08}s ease-in-out infinite alternate;animation-delay:-${i*.03}s"></i>`).join(''),
+    battery: () => `<div class="island-meter"><i style="width:68%"></i></div>`,
+    media: () => `<div class="mini-disc">♫</div><div class="island-meter"><i style="width:44%"></i></div><span class="mini-play">${musicPlaying ? 'Ⅱ' : '▶'}</span>`,
+    call: () => `<span class="call-pulse"></span><div class="island-meter"><i style="width:72%"></i></div><span class="visual-label">HD</span>`,
+    timer: () => `<span class="visual-label">${formatTime(timerSeconds)}</span><div class="island-meter"><i style="width:${Math.max(4,timerSeconds/600*100)}%"></i></div>`,
+    alarm: () => `<span class="alarm-bell">⏰</span><div class="alarm-lines"><i></i><i></i><i></i></div>`,
+    route: () => `<span class="route-node"></span><div class="route-mini"><i></i></div><span class="route-node end"></span>`,
+    record: () => `<span class="record-dot"></span><span class="visual-label">${formatTime(screenSeconds)}</span><div class="island-meter"><i style="width:58%"></i></div>`,
+    network: () => `<div class="signal-mini"><i></i><i></i><i></i><i></i></div><div class="island-meter"><i style="width:74%"></i></div><span class="visual-label">2 DEV</span>`,
+    transfer: () => `<span class="transfer-arrow">⇄</span><div class="island-meter"><i style="width:${transferProgress}%"></i></div><span class="visual-label">${transferProgress}%</span>`,
+    device: () => `<span class="bud-mini">◖</span><div class="island-meter"><i style="width:81%"></i></div><span class="visual-label">ANC</span>`,
+    payment: () => `<span class="pay-check">✓</span><div class="island-meter"><i style="width:100%"></i></div><span class="visual-label">₦8,450</span>`,
+    game: () => `<span class="visual-label">60 FPS</span><div class="island-meter"><i style="width:88%"></i></div><span class="visual-label">42 ms</span>`,
+    sim: () => `<span class="sim-chip">M</span><div class="sim-compare"><i style="width:42%"></i><i style="width:88%"></i></div><span class="sim-chip active">A</span>`,
+    focus: () => `<span class="focus-moon">☾</span><div class="island-meter"><i style="width:63%"></i></div><span class="visual-label">38 MIN</span>`,
+    progress: () => `<span class="visual-label">餐厅</span><div class="island-meter"><i style="width:82%"></i></div><span class="visual-label">你</span>`,
+    flight: () => `<span class="visual-label">LOS</span><div class="flight-line"><i>✈</i></div><span class="visual-label">NBO</span>`,
+    score: () => `<span class="score-team">NGA</span><strong class="score-mini">2–1</strong><span class="score-team">GHA</span>`
+  };
+  target.innerHTML = (visuals[type] || visuals.route)();
+}
+
+function renderIslandActions(actions) {
+  const box = document.getElementById('islandActions');
+  box.innerHTML = actions.map(a => `<button type="button" class="island-action ${a.primary ? 'primary' : ''}" data-action="${a.action}">${a.label}</button>`).join('');
+  box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', event => {
+    event.stopPropagation();
+    handleAction(btn.dataset.action);
+  }));
+}
+
+function updateScenario(name, { expand = true, skipRenderCards = false } = {}) {
+  const s = scenarios[name];
+  if (!s) return;
+  currentScenario = name;
+  stopRuntime();
+  initializeRuntime(name);
+  setAccent(s);
+  if (!skipRenderCards) renderScenarioCards();
+  else document.querySelectorAll('.scenario-card').forEach(card => {
+    const active = card.dataset.scenario === name;
+    card.classList.toggle('active', active);
+    card.setAttribute('aria-selected', String(active));
+  });
+
+  appScene.classList.add('switching');
+  setTimeout(() => {
+    s.render();
+    appScene.classList.remove('switching');
+    startRuntime(name);
+    scheduleInspectorPreviewSync();
+  }, 170);
+
+  document.getElementById('islandAppIcon').textContent = s.icon;
+  document.getElementById('expandedAppIcon').textContent = s.icon;
+  document.getElementById('collapsedTitle').textContent = s.collapsedTitle;
+  document.getElementById('collapsedMeta').textContent = s.collapsedMeta;
+  document.getElementById('islandKicker').textContent = s.kicker;
+  document.getElementById('islandTitle').textContent = s.title;
+  document.getElementById('islandBadge').textContent = s.badge;
+  document.getElementById('islandDescription').textContent = s.description;
+  renderIslandVisual(s.visual);
+  renderIslandActions(s.actions);
+
+  document.getElementById('inspectorTag').textContent = s.tag;
+  document.getElementById('inspectorStep').textContent = `${String(s.index).padStart(2,'0')} / ${Object.keys(scenarios).length}`;
+  document.getElementById('inspectorTitle').textContent = s.inspectorTitle;
+  document.getElementById('inspectorText').textContent = s.inspectorText;
+  document.getElementById('flowSource').textContent = s.flowSource;
+  document.getElementById('inspectorPoints').innerHTML = s.points.map(([title,text]) => `<div class="inspector-point"><strong>${title}</strong>${text}</div>`).join('');
+  if (expand) setIslandExpanded(true);
+  scheduleInspectorPreviewSync();
+}
+
+function setIslandExpanded(expanded) {
+  dynamicIsland.classList.toggle('is-expanded', expanded);
+  dynamicIsland.setAttribute('aria-expanded', String(expanded));
+  expandIslandBtn.textContent = expanded ? '收起灵动岛' : '展开灵动岛';
+}
+
+function initializeRuntime(name) {
+  if (name === 'recording') { recordingSeconds = 12; recordingPaused = false; }
+  if (name === 'call') { callSeconds = 18; callMuted = false; }
+  if (name === 'timer') { timerSeconds = 522; timerPaused = false; }
+  if (name === 'screenrecord') { screenSeconds = 36; screenPaused = false; }
+  if (name === 'transfer') transferProgress = 68;
+}
+
+function startRuntime(name) {
+  if (['recording','call','timer','screenrecord','transfer'].includes(name)) {
+    runtimeTimer = setInterval(() => {
+      if (currentScenario !== name) return;
+      if (name === 'recording' && !recordingPaused) {
+        recordingSeconds++;
+        updateText('.recording-clock', formatTime(recordingSeconds));
+        updateText('#collapsedMeta', formatTime(recordingSeconds));
+      }
+      if (name === 'call') {
+        callSeconds++;
+        updateText('.call-duration', formatTime(callSeconds));
+        updateText('#collapsedMeta', `Daniel · ${formatTime(callSeconds)}`);
+        updateText('#islandDescription', `当前通话已持续 ${formatTime(callSeconds)}，可静音或结束通话。`);
+      }
+      if (name === 'timer' && !timerPaused && timerSeconds > 0) {
+        timerSeconds--;
+        updateText('.timer-value', formatTime(timerSeconds));
+        updateText('#collapsedMeta', formatTime(timerSeconds));
+        updateText('#islandTitle', `剩余 ${formatTime(timerSeconds)}`);
+        const ring = document.querySelector('.timer-ring');
+        if (ring) ring.style.setProperty('--timer-progress', `${timerSeconds/600*360}deg`);
+      }
+      if (name === 'screenrecord' && !screenPaused) {
+        screenSeconds++;
+        updateText('.screen-record-time', formatTime(screenSeconds));
+        updateText('#collapsedMeta', formatTime(screenSeconds));
+      }
+      if (name === 'transfer' && transferProgress < 100) {
+        transferProgress += 2;
+        updateText('.transfer-percent', `${transferProgress}%`);
+        updateText('#collapsedMeta', `${transferProgress}% · 12 MB/s`);
+        const bar = document.querySelector('.transfer-fill');
+        if (bar) bar.style.width = `${transferProgress}%`;
+        if (transferProgress >= 100) completeTransfer();
+      }
+    }, name === 'transfer' ? 650 : 1000);
+  }
+}
+
+function stopRuntime() {
+  clearInterval(runtimeTimer);
+  runtimeTimer = null;
+}
+
+function updateText(selector, value) {
+  const el = document.querySelector(selector);
+  if (el) el.textContent = value;
+}
+
+function formatTime(total) {
+  const min = String(Math.floor(total / 60)).padStart(2,'0');
+  const sec = String(Math.max(0,total % 60)).padStart(2,'0');
+  return `${min}:${sec}`;
+}
+
+function bindSceneActions() {
+  appScene.querySelectorAll('[data-scene-action]').forEach(btn => btn.addEventListener('click', () => handleAction(btn.dataset.sceneAction)));
+}
+
+function phoneHeader(title, subtitle = '') {
+  return `<div class="phone-app-header"><div><span>HiOS 16</span><strong>${title}</strong></div>${subtitle ? `<small>${subtitle}</small>` : ''}</div>`;
+}
+
+function renderRecording() {
+  appScene.innerHTML = `<div class="scene-page recorder-scene"><div class="scene-top"><h2 class="scene-title">录音机</h2><p class="scene-subtitle">采访记录 · 自动降噪已开启</p></div><div class="recorder-card"><div class="recording-clock">${formatTime(recordingSeconds)}</div><div class="recording-label">录音中 · 麦克风</div><div class="waveform">${Array.from({length:37},(_,i)=>`<i style="height:${18+((i*13)%84)}px;animation-delay:-${(i%9)*.08}s"></i>`).join('')}</div><div class="recorder-controls"><button type="button" class="round-control" data-scene-action="pauseRecording">Ⅱ</button><button type="button" class="round-control stop" data-scene-action="stopRecording">■</button></div></div></div>`;
+  bindSceneActions();
+}
+
+function renderCharging() {
+  appScene.innerHTML = `<div class="scene-page charging-scene"><div class="scene-top compact"><h2 class="scene-title">超级快充</h2><p class="scene-subtitle">智能调节功率，兼顾速度与电池健康</p></div><div class="charging-orb"><div class="charging-number">68<span>%</span></div></div><div class="charge-stats"><div class="charge-stat"><strong>64 W</strong><span>当前功率</span></div><div class="charge-stat"><strong>35.8°C</strong><span>电池温度</span></div><div class="charge-stat"><strong>18 min</strong><span>充至 80%</span></div></div><div class="smart-charge"><div><strong>智能充电保护</strong><span>学习作息，减少长时间满电</span></div><button type="button" class="toggle ${chargeProtection ? '' : 'off'}" data-scene-action="toggleChargeProtect" aria-label="切换智能充电保护"></button></div></div>`;
+  bindSceneActions();
+}
+
+function renderMusic() {
+  appScene.innerHTML = `<div class="scene-page music-scene">${phoneHeader('Boomplay','NOW PLAYING')}<div class="album-art"><div class="album-orb one"></div><div class="album-orb two"></div><span>R</span></div><div class="music-copy"><small>REMA · RAVE & ROSES</small><h2>Calm Down</h2><p>Rema & Selena Gomez</p></div><div class="music-progress"><i></i></div><div class="music-times"><span>1:42</span><span>3:59</span></div><div class="music-controls"><button data-scene-action="nextTrack">‹</button><button class="main" data-scene-action="toggleMusic">${musicPlaying ? 'Ⅱ' : '▶'}</button><button data-scene-action="nextTrack">›</button></div><div class="music-device">Playing on <strong>TECNO Buds 4</strong></div></div>`;
+  bindSceneActions();
+}
+
+function renderCall() {
+  appScene.innerHTML = `<div class="scene-page call-scene">${phoneHeader('Phone','SIM 1 · MTN')}<div class="call-avatar">D</div><h2>Daniel</h2><p class="call-number">Mobile · Lagos</p><strong class="call-duration">${formatTime(callSeconds)}</strong><div class="call-wave">${Array.from({length:22},(_,i)=>`<i style="height:${7+((i*9)%27)}px;animation-delay:-${i*.04}s"></i>`).join('')}</div><div class="call-grid"><button data-scene-action="toggleMute"><span>${callMuted ? '🔊' : '🔇'}</span>${callMuted ? '取消静音' : '静音'}</button><button><span>⌨</span>键盘</button><button><span>＋</span>添加通话</button></div><button class="hangup" data-scene-action="endCall">挂断</button></div>`;
+  bindSceneActions();
+}
+
+function renderTimer() {
+  appScene.innerHTML = `<div class="scene-page timer-scene">${phoneHeader('计时器','厨房计时器')}<div class="timer-ring" style="--timer-progress:${timerSeconds/600*360}deg"><div><strong class="timer-value">${formatTime(timerSeconds)}</strong><span>剩余时间</span></div></div><div class="timer-label-card"><span>🍝</span><div><strong>意面烹饪</strong><small>总时长 10:00</small></div></div><div class="timer-controls"><button data-scene-action="cancelTimer">取消</button><button class="primary" data-scene-action="toggleTimer">${timerPaused ? '继续' : '暂停'}</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderAlarm() {
+  appScene.innerHTML = `<div class="scene-page alarm-scene">${phoneHeader('闹钟','WORKDAY')}<div class="alarm-sun"></div><span class="alarm-date">周三 · 7 月 15 日</span><h2>07:30</h2><p>早上好，Dylan</p><div class="alarm-weather"><span>☀</span><div><strong>24°C · 晴朗</strong><small>今天第一项日程 09:30</small></div></div><div class="alarm-actions"><button data-scene-action="snoozeAlarm">稍后 10 分钟</button><button class="primary" data-scene-action="stopAlarm">停止闹钟</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderNavigation() {
+  appScene.innerHTML = `<div class="scene-page navigation-scene"><div class="nav-map"><div class="map-grid"></div><div class="map-water"></div><div class="nav-route"></div><div class="nav-car">▲</div><div class="nav-destination">●</div></div><div class="nav-instruction"><span>↱</span><div><small>180 m</small><strong>右转进入 Broad Street</strong></div></div><div class="nav-bottom"><div><strong>12 min</strong><span>4.2 km · 09:53 到达</span></div><div class="nav-buttons"><button data-scene-action="routeOverview">路线总览</button><button data-scene-action="endNavigation">结束</button></div></div></div>`;
+  bindSceneActions();
+}
+
+function renderScreenRecord() {
+  appScene.innerHTML = `<div class="scene-page screenrecord-scene"><div class="fake-wallpaper"><div class="fake-clock">09:41<small>Wednesday, July 15</small></div><div class="fake-app-grid">${['☎','✉','♫','◉','☁','⚙','C','U','B'].map(x=>`<span>${x}</span>`).join('')}</div></div><div class="screen-record-panel"><div class="screen-record-head"><span class="record-dot"></span><div><strong>屏幕录制中</strong><small class="screen-record-time">${formatTime(screenSeconds)}</small></div></div><div class="record-sources"><span>设备声音 <b>ON</b></span><span>麦克风 <b>ON</b></span></div><div class="screen-record-actions"><button data-scene-action="toggleScreenRecord">${screenPaused ? '继续' : '暂停'}</button><button class="primary" data-scene-action="stopScreenRecord">结束并保存</button></div></div></div>`;
+  bindSceneActions();
+}
+
+function renderHotspot() {
+  appScene.innerHTML = `<div class="scene-page utility-scene blue">${phoneHeader('个人热点','TECNO-CAMON')}<div class="hotspot-hero"><div class="hotspot-rings"><span>⌁</span></div><h2>${hotspotOn ? '热点已开启' : '热点已关闭'}</h2><p>${hotspotOn ? '2 台设备正在使用你的移动网络' : '开启后，附近设备可连接你的网络'}</p><button class="toggle big ${hotspotOn ? '' : 'off'}" data-scene-action="toggleHotspot"></button></div><div class="device-list"><div class="device-row"><span>▰</span><div><strong>MEGABOOK T16</strong><small>122 MB · 已连接 18 分钟</small></div><b>5G</b></div><div class="device-row"><span>▯</span><div><strong>Amina's Phone</strong><small>64 MB · 已连接 7 分钟</small></div><b>4G</b></div></div><button class="wide-action" data-scene-action="shareHotspot">分享密码或二维码</button></div>`;
+  bindSceneActions();
+}
+
+function renderTransfer() {
+  appScene.innerHTML = `<div class="scene-page utility-scene transfer-scene">${phoneHeader('Quick Share','FROM AMINA')}<div class="transfer-devices"><div class="transfer-device sender">A</div><div class="transfer-beam"><i class="transfer-fill" style="width:${transferProgress}%"></i><span>⇢</span></div><div class="transfer-device receiver">T</div></div><h2>正在接收 24 个文件</h2><p>照片与视频 · 486 MB</p><strong class="transfer-percent">${transferProgress}%</strong><div class="transfer-stats"><span>12 MB/s<small>当前速度</small></span><span>14 秒<small>预计剩余</small></span></div><div class="transfer-actions"><button data-scene-action="cancelTransfer">取消</button><button class="primary" data-scene-action="hideTransfer">隐藏到后台</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderEarbuds() {
+  appScene.innerHTML = `<div class="scene-page utility-scene buds-scene">${phoneHeader('Bluetooth','CONNECTED')}<div class="buds-visual"><div class="earbud left"><i></i></div><div class="earbud right"><i></i></div></div><h2>TECNO Buds 4</h2><p>已连接 · 高品质音频</p><div class="battery-pills"><span>L <strong>82%</strong></span><span>R <strong>79%</strong></span><span>Case <strong>64%</strong></span></div><div class="noise-modes">${['通透','关闭','主动降噪'].map((x,i)=>`<button class="${i===noiseMode?'active':''}" data-mode="${i}">${x}</button>`).join('')}</div><button class="wide-action" data-scene-action="openBluetooth">设备详细设置</button></div>`;
+  appScene.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => { noiseMode = Number(btn.dataset.mode); renderEarbuds(); document.getElementById('islandBadge').textContent = noiseMode === 2 ? 'ANC' : noiseMode === 0 ? 'AMBIENT' : 'OFF'; showToast(`已切换为${btn.textContent}`); }));
+  bindSceneActions();
+}
+
+function renderPayment() {
+  appScene.innerHTML = `<div class="scene-page payment-scene">${phoneHeader('TECNO Wallet','SECURE PAYMENT')}<div class="payment-check">✓</div><h2>支付成功</h2><p>Riverside Market</p><strong class="payment-amount">₦8,450</strong><div class="wallet-card"><div><span>PALMPAY</span><strong>•••• 4821</strong></div><b>VISA</b></div><div class="payment-info"><span>交易时间<b>09:41</b></span><span>状态<b class="success">已完成</b></span></div><div class="payment-actions"><button data-scene-action="dismissPayment">完成</button><button class="primary" data-scene-action="openWallet">查看账单</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderGame() {
+  appScene.innerHTML = `<div class="scene-page game-scene">${phoneHeader('Game Space','MLBB')}<div class="game-banner"><span>✦</span><div><small>RANKED MATCH</small><h2>竞技模式</h2><p>性能与网络已优化</p></div></div><div class="game-metrics"><div><strong>60</strong><span>FPS</span></div><div><strong>42</strong><span>ms</span></div><div><strong>38.6</strong><span>°C</span></div></div><div class="game-tools"><button>免打扰 <b>ON</b></button><button>触控增强 <b>ON</b></button><button>网络加速 <b>${gameBoost ? 'ON' : 'OFF'}</b></button><button>亮度锁定 <b>70%</b></button></div><div class="game-actions"><button data-scene-action="toggleGameBoost">${gameBoost ? '关闭加速' : '开启加速'}</button><button class="primary" data-scene-action="openGame">返回游戏</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderSimSwitch() {
+  appScene.innerHTML = `<div class="scene-page utility-scene sim-scene">${phoneHeader('AI Network Manager','关键任务保护')}<div class="network-context"><span>🚕</span><div><strong>Uber 司机正在接近</strong><small>保持定位与消息连续性更重要</small></div></div><div class="sim-cards"><article><div class="sim-title"><span>1</span><div><strong>MTN</strong><small>当前数据卡</small></div></div><div class="quality-row"><span>网络评分</span><b>52</b></div><div class="quality-bar"><i style="width:52%"></i></div><div class="sim-detail"><span>延迟 188 ms</span><span>丢包 8.2%</span></div></article><article class="recommended"><em>推荐</em><div class="sim-title"><span>2</span><div><strong>Airtel</strong><small>可用流量 4.8 GB</small></div></div><div class="quality-row"><span>网络评分</span><b>86</b></div><div class="quality-bar"><i style="width:86%"></i></div><div class="sim-detail"><span>延迟 102 ms</span><span>无漫游费用</span></div></article></div><div class="sim-reason">预计延迟降低 <strong>46%</strong>，切换不会中断当前行程。</div><div class="sim-actions"><button data-scene-action="keepSim">保持 MTN</button><button class="primary" data-scene-action="switchSim">切换 Airtel</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderFocus() {
+  appScene.innerHTML = `<div class="scene-page focus-scene">${phoneHeader('专注模式','DEEP WORK')}<div class="focus-orb"><span>☾</span></div><h2>保持专注</h2><strong>38:24</strong><p>低优先级通知已静音</p><div class="focus-rules"><span>✓ 重要联系人可呼入</span><span>✓ 闹钟与计时器仍会提醒</span><span>12 条通知将在结束后汇总</span></div><div class="focus-actions"><button data-scene-action="focusSettings">调整规则</button><button class="primary" data-scene-action="endFocus">提前结束</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderMapScene(kind) {
+  const cfg = {
+    chowdeck:{title:'Jollof & Grills',subtitle:'骑手已取餐 · 6 分钟送达',label:'骑手正在前往',name:'Tobi · Chowdeck Rider',progress:82,avatar:'C',primary:'查看订单',primaryAction:'openOrder',secondary:'联系骑手',secondaryAction:'callRider'},
+    uber:{title:'前往 Victoria Island',subtitle:'Toyota Corolla · KJA 789 GP',label:'司机即将到达',name:'Daniel · 4.9 ★',progress:91,avatar:'U',primary:'发送地标',primaryAction:'showLandmarks',secondary:'联系司机',secondaryAction:'callDriver'},
+    bolt:{title:'前往 Lagos Central',subtitle:'Suzuki Swift · EKY 224 LA',label:'司机正在前往',name:'Emeka · 4.8 ★',progress:66,avatar:'B',primary:'打开 Bolt',primaryAction:'openBolt',secondary:'分享位置',secondaryAction:'shareLocation'}
+  }[kind];
+  const labels = kind === 'chowdeck' ? ['已下单','备餐','已取餐','配送中','送达'] : ['已叫车','已接单','前往接驾','已到达'];
+  appScene.innerHTML = `<div class="scene-page map-scene"><div class="map-canvas"><div class="map-grid"></div><div class="map-water"></div><div class="route-line"></div><div class="driver-pin"></div><div class="map-pin"></div><div class="map-label"><strong>${cfg.label}</strong>${kind==='chowdeck'?'6 分钟 · 1.2 km':kind==='uber'?'2 分钟 · 300 m':'4 分钟 · 850 m'}</div></div><div class="bottom-sheet"><div class="sheet-handle"></div><div class="order-row"><div class="avatar">${cfg.avatar}</div><div><strong>${cfg.title}</strong><span>${cfg.subtitle}</span></div></div><div class="order-progress" style="--progress:${cfg.progress}%"><i></i></div><div class="timeline">${labels.map((x,i)=>`<span class="${i<labels.length-1?'active':''}">${x}</span>`).join('')}</div><div class="order-row" style="margin-top:14px"><div class="avatar" style="background:var(--accent)">☺</div><div><strong>${cfg.name}</strong><span>${kind==='chowdeck'?'正在前往你的地址':'已确认上车点：Riverside Market'}</span></div></div><div class="sheet-actions"><button class="sheet-button" data-scene-action="${cfg.secondaryAction}">${cfg.secondary}</button><button class="sheet-button primary" data-scene-action="${cfg.primaryAction}">${cfg.primary}</button></div></div><div class="landmark-panel" id="landmarkPanel"><h4>选择一个容易辨认的上车地标</h4><div class="landmark-options"><button class="landmark-option" data-landmark="Fuel Station">⛽<br>Fuel Station</button><button class="landmark-option" data-landmark="Riverside Market 主入口">🏪<br>Riverside Market</button><button class="landmark-option" data-landmark="Grace Church">⛪<br>Grace Church</button></div></div></div>`;
+  bindSceneActions();
+  document.querySelectorAll('[data-landmark]').forEach(btn => btn.addEventListener('click', () => {
+    const name = btn.dataset.landmark;
+    showToast(`已将「${name}」发送给司机`);
+    document.getElementById('landmarkPanel')?.classList.remove('show');
+    setIslandCopy({description:`上车点已更新为 ${name}，司机已收到。`, badge:'SENT'});
+  }));
+}
+
+function renderFlight() {
+  appScene.innerHTML = `<div class="scene-page flight-scene">${phoneHeader('Trip Center','KENYA AIRWAYS')}<div class="flight-card"><div class="flight-card-head"><span>KQ 501</span><b>ON TIME</b></div><div class="airport-row"><div><strong>LOS</strong><small>Lagos</small></div><div class="plane-path"><i>✈</i><span>5h 20m</span></div><div><strong>NBO</strong><small>Nairobi</small></div></div><div class="flight-times"><span>10:25<small>Departure</small></span><span>16:45<small>Arrival</small></span></div></div><div class="boarding-alert"><span>C12</span><div><strong>开始登机</strong><small>登机口 24 分钟后关闭</small></div></div><div class="boarding-pass-mini"><div><small>Passenger</small><strong>DYLAN ZHOU</strong></div><div><small>Seat</small><strong>18A</strong></div><div class="barcode"></div></div><div class="flight-actions"><button data-scene-action="openAirline">查看行程</button><button class="primary" data-scene-action="viewBoarding">打开登机牌</button></div></div>`;
+  bindSceneActions();
+}
+
+function renderSports() {
+  appScene.innerHTML = `<div class="scene-page sports-scene">${phoneHeader('Live Score','AFCON QUALIFIER')}<div class="match-meta">78′ · Second Half</div><div class="scoreboard"><div><span class="flag nga">NGA</span><strong>Nigeria</strong></div><h2>2 <span>–</span> 1</h2><div><span class="flag gha">GHA</span><strong>Ghana</strong></div></div><div class="goal-alert"><span>⚽</span><div><strong>GOAL · 78′</strong><p>Victor Osimhen</p></div></div><div class="match-stats"><div><span>控球率</span><b>54% — 46%</b></div><div><span>射门</span><b>12 — 8</b></div><div><span>射正</span><b>6 — 3</b></div></div><div class="sports-actions"><button data-scene-action="unfollowGame">取消关注</button><button class="primary" data-scene-action="openSports">打开比赛</button></div></div>`;
+  bindSceneActions();
+}
+
+function setIslandCopy({title,collapsedTitle,meta,badge,description,actions,visual} = {}) {
+  if (title !== undefined) updateText('#islandTitle', title);
+  if (collapsedTitle !== undefined) updateText('#collapsedTitle', collapsedTitle);
+  if (meta !== undefined) updateText('#collapsedMeta', meta);
+  if (badge !== undefined) updateText('#islandBadge', badge);
+  if (description !== undefined) updateText('#islandDescription', description);
+  if (actions) renderIslandActions(actions);
+  if (visual) renderIslandVisual(visual);
+}
+
+function completeTransfer() {
+  stopRuntime();
+  setIslandCopy({title:'文件接收完成',collapsedTitle:'传输完成',meta:'24 个文件',badge:'DONE',description:'24 个文件已保存至相册与下载目录。',actions:[{label:'关闭',action:'dismissTransfer'},{label:'打开文件',action:'openFile',primary:true}]});
+  showToast('文件接收完成');
+}
+
+function handleAction(action) {
+  switch (action) {
+    case 'pauseRecording': recordingPaused = !recordingPaused; setIslandCopy({title:recordingPaused?'录音已暂停':'正在录音',collapsedTitle:recordingPaused?'录音暂停':'正在录音',badge:recordingPaused?'PAUSED':'LIVE',actions:[{label:recordingPaused?'继续':'暂停',action:'pauseRecording'},{label:'结束录音',action:'stopRecording',primary:true}]}); renderRecording(); showToast(recordingPaused?'录音已暂停':'录音已继续'); break;
+    case 'stopRecording': stopRuntime(); setIslandCopy({title:'录音已保存',collapsedTitle:'录音已保存',meta:formatTime(recordingSeconds),badge:'SAVED',description:`录音时长 ${formatTime(recordingSeconds)}，已保存至录音机。`,actions:[{label:'查看录音',action:'viewRecording',primary:true}]}); showToast('录音已保存'); setTimeout(()=>setIslandExpanded(false),1200); break;
+    case 'viewRecording': showToast('正在打开录音机'); break;
+    case 'showChargeSettings': showToast('正在打开电池与充电设置'); break;
+    case 'toggleChargeProtect': chargeProtection = !chargeProtection; renderCharging(); setIslandCopy({badge:chargeProtection?'PROTECT':'68%',description:chargeProtection?'智能充电保护已开启，将减少长时间满电驻留。':'智能充电保护已关闭，当前保持快速充电。'}); showToast(chargeProtection?'智能充电保护已开启':'智能充电保护已关闭'); break;
+    case 'toggleMusic': musicPlaying = !musicPlaying; renderMusic(); setIslandCopy({badge:musicPlaying?'PLAY':'PAUSED',collapsedTitle:musicPlaying?'正在播放':'音乐已暂停',actions:[{label:musicPlaying?'暂停':'继续',action:'toggleMusic'},{label:'下一首',action:'nextTrack',primary:true}],visual:'media'}); showToast(musicPlaying?'继续播放':'音乐已暂停'); break;
+    case 'nextTrack': setIslandCopy({title:'Love Nwantiti',meta:'Love Nwantiti',description:'CKay · CKay The First',badge:'PLAY'}); showToast('已切换到下一首'); break;
+    case 'toggleMute': callMuted = !callMuted; renderCall(); setIslandCopy({badge:callMuted?'MUTED':'CALL',actions:[{label:callMuted?'取消静音':'静音',action:'toggleMute'},{label:'挂断',action:'endCall',primary:true}]}); showToast(callMuted?'麦克风已静音':'已取消静音'); break;
+    case 'endCall': stopRuntime(); setIslandCopy({title:'通话已结束',collapsedTitle:'通话结束',meta:formatTime(callSeconds),badge:'ENDED',description:`与 Daniel 的通话持续 ${formatTime(callSeconds)}。`,actions:[{label:'回拨',action:'callBack',primary:true}]}); showToast('通话已结束'); break;
+    case 'callBack': showToast('正在回拨 Daniel…'); break;
+    case 'toggleTimer': timerPaused = !timerPaused; renderTimer(); setIslandCopy({badge:timerPaused?'PAUSED':'TIMER',title:timerPaused?`已暂停 ${formatTime(timerSeconds)}`:`剩余 ${formatTime(timerSeconds)}`,actions:[{label:timerPaused?'继续':'暂停',action:'toggleTimer'},{label:'取消',action:'cancelTimer',primary:true}],visual:'timer'}); showToast(timerPaused?'计时器已暂停':'计时器已继续'); break;
+    case 'cancelTimer': stopRuntime(); setIslandCopy({title:'计时器已取消',collapsedTitle:'计时器取消',meta:'',badge:'CANCEL',description:'厨房计时器已取消。',actions:[{label:'新建计时器',action:'newTimer',primary:true}]}); showToast('计时器已取消'); break;
+    case 'newTimer': showToast('正在打开时钟'); break;
+    case 'snoozeAlarm': setIslandCopy({title:'已稍后提醒',collapsedTitle:'闹钟稍后提醒',meta:'07:40',badge:'10 MIN',description:'闹钟将在 10 分钟后再次响铃。',actions:[{label:'取消稍后提醒',action:'stopAlarm',primary:true}]}); showToast('将在 10 分钟后再次提醒'); break;
+    case 'stopAlarm': setIslandCopy({title:'闹钟已停止',collapsedTitle:'闹钟已关闭',meta:'明天 07:30',badge:'OFF',description:'下一个工作日闹钟为明天 07:30。',actions:[{label:'打开闹钟',action:'openAlarm',primary:true}]}); showToast('闹钟已停止'); break;
+    case 'openAlarm': showToast('正在打开闹钟设置'); break;
+    case 'routeOverview': showToast('正在显示完整路线'); break;
+    case 'endNavigation': setIslandCopy({title:'导航已结束',collapsedTitle:'已到达附近',meta:'',badge:'END',description:'本次导航已结束。',actions:[{label:'重新规划',action:'routeOverview',primary:true}]}); showToast('导航已结束'); break;
+    case 'toggleScreenRecord': screenPaused = !screenPaused; renderScreenRecord(); setIslandCopy({title:screenPaused?'屏幕录制已暂停':'正在录制屏幕',collapsedTitle:screenPaused?'录屏暂停':'屏幕录制',badge:screenPaused?'PAUSED':'REC',actions:[{label:screenPaused?'继续':'暂停',action:'toggleScreenRecord'},{label:'结束并保存',action:'stopScreenRecord',primary:true}],visual:'record'}); showToast(screenPaused?'屏幕录制已暂停':'屏幕录制已继续'); break;
+    case 'stopScreenRecord': stopRuntime(); setIslandCopy({title:'录屏已保存',collapsedTitle:'录屏已保存',meta:formatTime(screenSeconds),badge:'SAVED',description:'屏幕录制已保存至相册。',actions:[{label:'查看视频',action:'openFile',primary:true}]}); showToast('录屏已保存'); break;
+    case 'shareHotspot': showToast('热点二维码已准备好'); break;
+    case 'toggleHotspot': hotspotOn = !hotspotOn; renderHotspot(); setIslandCopy({title:hotspotOn?'个人热点已开启':'个人热点已关闭',collapsedTitle:hotspotOn?'个人热点':'热点已关闭',meta:hotspotOn?'2 台设备':'',badge:hotspotOn?'2 DEV':'OFF',description:hotspotOn?'已有 2 台设备连接，本次共享已使用 186 MB。':'所有设备已断开连接。'}); showToast(hotspotOn?'个人热点已开启':'个人热点已关闭'); break;
+    case 'cancelTransfer': stopRuntime(); setIslandCopy({title:'传输已取消',collapsedTitle:'传输已取消',meta:`${transferProgress}%`,badge:'CANCEL',description:'已取消接收文件。',actions:[{label:'重新接收',action:'retryTransfer',primary:true}]}); showToast('文件传输已取消'); break;
+    case 'hideTransfer': setIslandExpanded(false); showToast('传输将在后台继续'); break;
+    case 'retryTransfer': updateScenario('transfer'); break;
+    case 'dismissTransfer': setIslandExpanded(false); break;
+    case 'openFile': showToast('正在打开相册与下载目录'); break;
+    case 'noiseControl': noiseMode = (noiseMode + 1) % 3; renderEarbuds(); setIslandCopy({badge:['AMBIENT','OFF','ANC'][noiseMode],description:`耳机已连接，当前为${['通透模式','降噪关闭','主动降噪'][noiseMode]}。`}); showToast(`已切换为${['通透模式','降噪关闭','主动降噪'][noiseMode]}`); break;
+    case 'openBluetooth': showToast('正在打开耳机设备设置'); break;
+    case 'dismissPayment': setIslandExpanded(false); showToast('支付提示已关闭'); break;
+    case 'openWallet': showToast('正在打开交易账单'); break;
+    case 'toggleGameBoost': gameBoost = !gameBoost; renderGame(); setIslandCopy({badge:gameBoost?'BOOST':'NORMAL',description:gameBoost?'帧率稳定在 60 FPS，网络延迟 42 ms，触控增强已开启。':'已恢复均衡性能模式。'}); showToast(gameBoost?'游戏加速已开启':'游戏加速已关闭'); break;
+    case 'openGame': showToast('正在返回 MLBB'); break;
+    case 'keepSim': setIslandCopy({title:'继续使用 MTN',badge:'KEPT',description:'已保持当前数据卡，网络管理器将继续观察质量变化。',actions:[{label:'关闭',action:'dismissTransfer',primary:true}]}); showToast('保持使用 MTN'); break;
+    case 'switchSim': setIslandCopy({title:'已切换至 Airtel',collapsedTitle:'Airtel 已接管数据',meta:'网络评分 86',badge:'SWITCHED',description:'数据连接已切换，Uber 行程保持在线。',actions:[{label:'切回 MTN',action:'keepSim'},{label:'完成',action:'dismissTransfer',primary:true}],visual:'sim'}); showToast('已切换至 Airtel'); break;
+    case 'focusSettings': showToast('正在打开专注模式规则'); break;
+    case 'endFocus': setIslandCopy({title:'专注模式已结束',collapsedTitle:'通知已恢复',meta:'12 条通知',badge:'END',description:'全部通知已恢复，12 条静音通知已汇总。',actions:[{label:'查看汇总',action:'viewSummary',primary:true}]}); showToast('专注模式已结束'); break;
+    case 'viewSummary': showToast('正在打开通知汇总'); break;
+    case 'callRider': showToast('正在呼叫 Chowdeck 骑手…'); break;
+    case 'openOrder': showToast('正在打开 Chowdeck 订单详情'); break;
+    case 'callDriver': showToast('正在联系司机…'); break;
+    case 'showLandmarks': document.getElementById('landmarkPanel')?.classList.add('show'); setIslandExpanded(false); showToast('请选择上车地标'); break;
+    case 'shareLocation': setIslandCopy({badge:'SHARED',description:'实时位置已分享给司机，将持续 10 分钟。'}); showToast('实时位置已分享'); break;
+    case 'openBolt': showToast('正在打开 Bolt'); break;
+    case 'openAirline': showToast('正在打开完整行程'); break;
+    case 'viewBoarding': setIslandCopy({title:'登机牌已打开',badge:'18A',description:'座位 18A · Gate C12，请准备证件。'}); showToast('登机牌二维码已打开'); break;
+    case 'unfollowGame': setIslandCopy({title:'已取消比赛关注',collapsedTitle:'比分提醒已关闭',meta:'',badge:'OFF',description:'本场比赛不再发送实时提醒。',actions:[{label:'重新关注',action:'followGame',primary:true}]}); showToast('已取消关注'); break;
+    case 'followGame': updateScenario('sports'); showToast('已重新关注比赛'); break;
+    case 'openSports': showToast('正在打开比赛详情'); break;
+    default: showToast('操作已执行');
+  }
+}
+
+function showToast(message) {
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+}
+
+filterChips.forEach(chip => chip.addEventListener('click', () => setFilter(chip.dataset.filter)));
+dynamicIsland.addEventListener('click', event => {
+  if (event.target.closest('.island-action')) return;
+  setIslandExpanded(!dynamicIsland.classList.contains('is-expanded'));
+});
+dynamicIsland.addEventListener('keydown', event => {
+  if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('.island-action')) {
+    event.preventDefault();
+    setIslandExpanded(!dynamicIsland.classList.contains('is-expanded'));
+  }
+});
+expandIslandBtn.addEventListener('click', () => setIslandExpanded(!dynamicIsland.classList.contains('is-expanded')));
+startDemoBtn.addEventListener('click', () => {
+  document.querySelector('.scenario-section').scrollIntoView({behavior:'smooth',block:'start'});
+  startAutoPlay();
+});
+autoPlayBtn.addEventListener('click', () => autoTimer ? stopAutoPlay() : startAutoPlay());
+
+function startAutoPlay() {
+  stopAutoPlay();
+  if (currentFilter !== 'all') setFilter('all');
+  autoPlayBtn.setAttribute('aria-pressed','true');
+  autoPlayLabel.textContent = '自动播放中';
+  const keys = Object.keys(scenarios);
+  let idx = keys.indexOf(currentScenario);
+  autoTimer = setInterval(() => { idx = (idx + 1) % keys.length; updateScenario(keys[idx]); }, 4600);
+}
+function stopAutoPlay() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+  autoPlayBtn.setAttribute('aria-pressed','false');
+  autoPlayLabel.textContent = '自动演示';
+}
+function updateClock() {
+  const now = new Date();
+  document.getElementById('statusTime').textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+const phonePreviewObserver = new MutationObserver(scheduleInspectorPreviewSync);
+phonePreviewObserver.observe(phoneShell, {
+  subtree: true,
+  childList: true,
+  characterData: true,
+  attributes: true,
+  attributeFilter: ['class','style','aria-expanded']
+});
+viewFullPhoneBtn?.addEventListener('click', () => {
+  phoneShell.scrollIntoView({behavior:'smooth', block:'center'});
+});
+window.addEventListener('resize', scheduleInspectorPreviewSync);
+
+renderScenarioCards();
+scheduleInspectorPreviewSync();
+updateClock();
+setInterval(updateClock,30000);
+updateScenario('recording',{skipRenderCards:true});
+
+</script>
+</body>
+</html>
